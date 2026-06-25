@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% block title %}WorkoutPro — Transform Your Fitness Journey{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<!-- ============================================ -->
+<!-- HERO SECTION                                 -->
+<!-- ============================================ -->
+<section id="hero-section" class="relative overflow-hidden">
+    <!-- Gradient Background -->
+    <div class="absolute inset-0 gradient-rose"></div>
+    <!-- Decorative Blobs -->
+    <div class="absolute top-20 left-10 w-72 h-72 bg-pink-400/30 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute bottom-20 right-10 w-96 h-96 bg-rose-300/20 rounded-full blur-3xl animate-float" style="animation-delay: -3s;"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-white/5 rounded-full blur-3xl"></div>
+    <!-- SVG Decorative Shapes -->
+    <svg class="absolute top-10 right-20 w-20 h-20 text-white/10 animate-pulse-soft" viewBox="0 0 80 80" fill="currentColor"><circle cx="40" cy="40" r="40"/></svg>
+    <svg class="absolute bottom-32 left-32 w-16 h-16 text-white/10 animate-pulse-soft" style="animation-delay: 1s;" viewBox="0 0 64 64" fill="currentColor"><rect width="64" height="64" rx="16"/></svg>
+    <svg class="absolute top-40 right-1/3 w-12 h-12 text-white/5" viewBox="0 0 48 48" fill="currentColor"><polygon points="24,0 48,48 0,48"/></svg>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:py-40">
+        <div class="text-center max-w-4xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-white/90 text-sm font-medium mb-8 animate-fade-in">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                AI-Powered Adaptive Training
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-7xl font-bold text-white leading-tight mb-6 animate-slide-up">
+                Transform Your
+                <br>
+                <span class="text-rose-200">Fitness Journey</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-rose-100 max-w-2xl mx-auto mb-10 leading-relaxed animate-slide-up" style="animation-delay: 0.15s;">
+                Experience AI-powered workout plans that adapt to your progress, score your performance, and evolve every week. Train smarter, recover better, achieve more.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 animate-slide-up" style="animation-delay: 0.3s;">
+                <a href="{% url 'register' %}" id="hero-cta-primary"
+                   class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white text-rose-600 font-semibold text-lg shadow-xl hover:shadow-2xl hover:scale-[1.03] transition-all duration-300 flex items-center justify-center gap-2">
+                    Get Started Free
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                </a>
+                <a href="#features" id="hero-cta-secondary"
+                   class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/10 backdrop-blur-sm text-white font-semibold text-lg border border-white/20 hover:bg-white/20 hover:scale-[1.03] transition-all duration-300 flex items-center justify-center gap-2">
+                    Learn More
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                </a>
+            </div>
+            <!-- Stat pills -->
+            <div class="mt-16 flex flex-wrap items-center justify-center gap-6 animate-fade-in" style="animation-delay: 0.5s;">
+                <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
+                    <span class="text-emerald-300 font-bold">10K+</span>
+                    <span class="text-rose-100 text-sm">Active Users</span>
+                </div>
+                <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
+                    <span class="text-emerald-300 font-bold">500K+</span>
+                    <span class="text-rose-100 text-sm">Workouts Logged</span>
+                </div>
+                <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
+                    <span class="text-emerald-300 font-bold">4.9★</span>
+                    <span class="text-rose-100 text-sm">User Rating</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bottom wave -->
+    <div class="absolute bottom-0 left-0 right-0">
+        <svg viewBox="0 0 1440 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 100L60 91.7C120 83.3 240 66.7 360 58.3C480 50 600 50 720 54.2C840 58.3 960 66.7 1080 70.8C1200 75 1320 75 1380 75L1440 75V100H1380C1320 100 1200 100 1080 100C960 100 840 100 720 100C600 100 480 100 360 100C240 100 120 100 60 100H0Z" fill="#FFF1F2"/></svg>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- FEATURES SECTION                             -->
+<!-- ============================================ -->
+<section id="features" class="py-20 lg:py-28 bg-rose-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16" data-animate>
+            <span class="inline-block px-4 py-1.5 rounded-full bg-rose-100 text-rose-600 text-sm font-semibold mb-4">Features</span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-stone-900 mb-4">
+                Everything You Need to
+                <span class="text-gradient-rose">Excel</span>
+            </h2>
+            <p class="text-lg text-stone-500 max-w-2xl mx-auto">
+                Our AI engine crafts personalized plans, tracks every rep, and continuously adapts to keep you progressing.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div id="feature-card-1" class="glass rounded-2xl p-8 border border-rose-100/50 shadow-lg shadow-rose-100 hover:shadow-rose-lg hover:scale-[1.02] transition-all duration-300 group" data-animate>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center mb-6 shadow-rose group-hover:scale-110 transition-transform duration-300">
+                    <span class="text-2xl">🤖</span>
+                </div>
+                <h3 class="text-xl font-bold text-stone-900 mb-3">AI-Powered Plans</h3>
+                <p class="text-stone-500 leading-relaxed">
+                    Intelligent algorithms generate personalized workout plans based on your goals, experience level, available equipment, and schedule. No cookie-cutter programs.
+                </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div id="feature-card-2" class="glass rounded-2xl p-8 border border-rose-100/50 shadow-lg shadow-rose-100 hover:shadow-rose-lg hover:scale-[1.02] transition-all duration-300 group" data-animate>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center mb-6 shadow-rose group-hover:scale-110 transition-transform duration-300">
+                    <span class="text-2xl">📊</span>
+                </div>
+                <h3 class="text-xl font-bold text-stone-900 mb-3">Smart Scoring</h3>
+                <p class="text-stone-500 leading-relaxed">
+                    Every session is scored across completion, volume, intensity, and consistency. See exactly how you perform and where to improve with detailed analytics.
+                </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div id="feature-card-3" class="glass rounded-2xl p-8 border border-rose-100/50 shadow-lg shadow-rose-100 hover:shadow-rose-lg hover:scale-[1.02] transition-all duration-300 group" data-animate>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center mb-6 shadow-rose group-hover:scale-110 transition-transform duration-300">
+                    <span class="text-2xl">🔄</span>
+                </div>
+                <h3 class="text-xl font-bold text-stone-900 mb-3">Weekly Adaptation</h3>
+                <p class="text-stone-500 leading-relaxed">
+                    Your plan evolves every week. AI reviews your performance, identifies weak points, and automatically adjusts volume, intensity, and exercises for continuous gains.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- HOW IT WORKS SECTION                         -->
+<!-- ============================================ -->
+<section id="how-it-works" class="py-20 lg:py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16" data-animate>
+            <span class="inline-block px-4 py-1.5 rounded-full bg-pink-100 text-pink-600 text-sm font-semibold mb-4">How It Works</span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-stone-900 mb-4">
+                Four Steps to a
+                <span class="text-gradient-rose">Stronger You</span>
+            </h2>
+            <p class="text-lg text-stone-500 max-w-2xl mx-auto">
+                From sign-up to your first gains — it takes less than 5 minutes to get started.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+            <!-- Connecting Line (desktop) -->
+            <div class="hidden lg:block absolute top-16 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-rose-300 via-pink-300 to-rose-300"></div>
+
+            <!-- Step 1 -->
+            <div id="step-1" class="text-center relative" data-animate>
+                <div class="w-14 h-14 rounded-full gradient-rose flex items-center justify-center text-white text-xl font-bold mx-auto mb-6 relative z-10 shadow-rose">
+                    1
+                </div>
+                <h3 class="text-lg font-bold text-stone-900 mb-2">Sign Up</h3>
+                <p class="text-sm text-stone-500">Create your free account in seconds. No credit card required.</p>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="step-2" class="text-center relative" data-animate>
+                <div class="w-14 h-14 rounded-full gradient-rose flex items-center justify-center text-white text-xl font-bold mx-auto mb-6 relative z-10 shadow-rose">
+                    2
+                </div>
+                <h3 class="text-lg font-bold text-stone-900 mb-2">Set Goals</h3>
+                <p class="text-sm text-stone-500">Tell us your body stats, goals, and preferences. We handle the rest.</p>
+            </div>
+
+            <!-- Step 3 -->
+            <div id="step-3" class="text-center relative" data-animate>
+                <div class="w-14 h-14 rounded-full gradient-rose flex items-center justify-center text-white text-xl font-bold mx-auto mb-6 relative z-10 shadow-rose">
+                    3
+                </div>
+                <h3 class="text-lg font-bold text-stone-900 mb-2">Train</h3>
+                <p class="text-sm text-stone-500">Follow your AI-crafted plan, log your workouts, and track your scores.</p>
+            </div>
+
+            <!-- Step 4 -->
+            <div id="step-4" class="text-center relative" data-animate>
+                <div class="w-14 h-14 rounded-full gradient-rose flex items-center justify-center text-white text-xl font-bold mx-auto mb-6 relative z-10 shadow-rose">
+                    4
+                </div>
+                <h3 class="text-lg font-bold text-stone-900 mb-2">Evolve</h3>
+                <p class="text-sm text-stone-500">Your plan adapts weekly. Break plateaus and keep growing stronger.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- BENEFITS SECTION                             -->
+<!-- ============================================ -->
+<section id="benefits" class="py-20 lg:py-28 bg-rose-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <!-- Stats Side -->
+            <div class="order-2 lg:order-1" data-animate>
+                <div class="grid grid-cols-2 gap-4">
+                    <div id="benefit-stat-1" class="glass rounded-2xl p-6 border border-rose-100/50 shadow-lg shadow-rose-100 text-center hover:scale-[1.03] transition-all duration-300">
+                        <p class="text-4xl font-bold text-gradient-rose mb-1">95%</p>
+                        <p class="text-sm text-stone-500">Adherence Rate</p>
+                    </div>
+                    <div id="benefit-stat-2" class="glass rounded-2xl p-6 border border-rose-100/50 shadow-lg shadow-rose-100 text-center hover:scale-[1.03] transition-all duration-300">
+                        <p class="text-4xl font-bold text-gradient-rose mb-1">3.2x</p>
+                        <p class="text-sm text-stone-500">Faster Progress</p>
+                    </div>
+                    <div id="benefit-stat-3" class="glass rounded-2xl p-6 border border-rose-100/50 shadow-lg shadow-rose-100 text-center hover:scale-[1.03] transition-all duration-300">
+                        <p class="text-4xl font-bold text-gradient-rose mb-1">12wk</p>
+                        <p class="text-sm text-stone-500">Avg. Transformation</p>
+                    </div>
+                    <div id="benefit-stat-4" class="glass rounded-2xl p-6 border border-rose-100/50 shadow-lg shadow-rose-100 text-center hover:scale-[1.03] transition-all duration-300">
+                        <p class="text-4xl font-bold text-gradient-rose mb-1">24/7</p>
+                        <p class="text-sm text-stone-500">AI Coaching</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Benefits List Side -->
+            <div class="order-1 lg:order-2" data-animate>
+                <span class="inline-block px-4 py-1.5 rounded-full bg-rose-100 text-rose-600 text-sm font-semibold mb-4">Why WorkoutPro?</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-stone-900 mb-6">
+                    Built for
+                    <span class="text-gradient-rose">Real Results</span>
+                </h2>
+                <ul class="space-y-4">
+                    <li class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center mt-0.5">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-semibold text-stone-900">Progressive Overload Built In</p>
+                            <p class="text-sm text-stone-500">Automatic volume and intensity progression each week to ensure continuous adaptation.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center mt-0.5">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-semibold text-stone-900">Injury-Aware Adaptation</p>
+                            <p class="text-sm text-stone-500">Detects overtraining signals and adjusts recovery time and volume automatically.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center mt-0.5">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-semibold text-stone-900">Performance Scoring System</p>
+                            <p class="text-sm text-stone-500">Objective 0–100 scoring across four dimensions keeps you motivated and accountable.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center mt-0.5">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-semibold text-stone-900">Works With Any Equipment</p>
+                            <p class="text-sm text-stone-500">Home gym, full gym, or bodyweight only — your plan uses what you have.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- TESTIMONIALS SECTION                         -->
+<!-- ============================================ -->
+<section id="testimonials" class="py-20 lg:py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16" data-animate>
+            <span class="inline-block px-4 py-1.5 rounded-full bg-rose-100 text-rose-600 text-sm font-semibold mb-4">Testimonials</span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-stone-900 mb-4">
+                Loved by
+                <span class="text-gradient-rose">Thousands</span>
+            </h2>
+            <p class="text-lg text-stone-500 max-w-2xl mx-auto">
+                Real results from real people who transformed their fitness with WorkoutPro.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Testimonial 1 -->
+            <div id="testimonial-1" class="glass rounded-2xl p-8 border border-rose-100/50 shadow-lg shadow-rose-100 hover:shadow-rose-lg hover:scale-[1.02] transition-all duration-300" data-animate>
+                <div class="flex items-center gap-1 mb-4">
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                </div>
+                <p class="text-stone-600 leading-relaxed mb-6">
+                    "The adaptive plan is a game-changer. After 8 weeks, I hit PRs I never thought possible. The scoring system keeps me accountable every session."
+                </p>
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-semibold text-sm">JR</span>
+                    <div>
+                        <p class="text-sm font-semibold text-stone-900">James Rodriguez</p>
+                        <p class="text-xs text-stone-400">Lost 12 kg in 12 weeks</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 2 -->
+            <div id="testimonial-2" class="glass rounded-2xl p-8 border border-rose-100/50 shadow-lg shadow-rose-100 hover:shadow-rose-lg hover:scale-[1.02] transition-all duration-300" data-animate>
+                <div class="flex items-center gap-1 mb-4">
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                </div>
+                <p class="text-stone-600 leading-relaxed mb-6">
+                    "I love the weekly reviews — it's like having a personal coach analyze my performance. The plan adjustments are spot-on and keep me from plateauing."
+                </p>
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold text-sm">SK</span>
+                    <div>
+                        <p class="text-sm font-semibold text-stone-900">Sarah Kim</p>
+                        <p class="text-xs text-stone-400">Gained 5 kg muscle in 10 weeks</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 3 -->
+            <div id="testimonial-3" class="glass rounded-2xl p-8 border border-rose-100/50 shadow-lg shadow-rose-100 hover:shadow-rose-lg hover:scale-[1.02] transition-all duration-300" data-animate>
+                <div class="flex items-center gap-1 mb-4">
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                </div>
+                <p class="text-stone-600 leading-relaxed mb-6">
+                    "Finally, an app that understands progressive overload! The weekly adaptation caught things I would have missed. My deadlift went up 40 kg in 12 weeks."
+                </p>
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-white font-semibold text-sm">MP</span>
+                    <div>
+                        <p class="text-sm font-semibold text-stone-900">Marcus Price</p>
+                        <p class="text-xs text-stone-400">Strength athlete, 3 years</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- CTA BANNER SECTION                           -->
+<!-- ============================================ -->
+<section id="cta-banner" class="relative overflow-hidden">
+    <div class="absolute inset-0 gradient-rose"></div>
+    <div class="absolute top-0 right-0 w-72 h-72 bg-pink-400/30 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-96 h-96 bg-rose-800/20 rounded-full blur-3xl"></div>
+
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center" data-animate>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6">
+            Start Your Transformation Today
+        </h2>
+        <p class="text-lg text-rose-100 max-w-2xl mx-auto mb-10">
+            Join thousands of athletes who train smarter with AI. Your personalized plan is just a click away.
+        </p>
+        <a href="{% url 'register' %}" id="cta-banner-btn"
+           class="inline-flex items-center gap-2 px-10 py-4 rounded-2xl bg-white text-rose-600 font-bold text-lg shadow-xl hover:shadow-2xl hover:scale-[1.03] transition-all duration-300">
+            Create Free Account
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </a>
+    </div>
+</section>
+
+{% include 'partials/footer.html' %}
+{% endblock %}

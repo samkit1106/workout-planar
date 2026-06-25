@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load workout_tags %}
+
+{% block title %}Week {{ week_number }} Review — WorkoutPro{% endblock %}
+
+{% block content %}
+<div class="flex min-h-screen bg-rose-50">
+  {% include 'partials/sidebar.html' %}
+
+  <main class="flex-1 p-6 lg:p-8 overflow-y-auto">
+
+    <!-- Header -->
+    <div class="mb-6 animate-fade-in-up">
+      <a href="{% url 'plan_detail' plan.id %}" class="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-rose-600 mb-4 transition-colors">
+        ← Back to Plan
+      </a>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-stone-900">✨ Week {{ week_number }} Review</h1>
+          <p class="text-stone-500 mt-1">{{ plan.title }}</p>
+        </div>
+        <!-- Week Navigation -->
+        <div class="flex items-center gap-2">
+          {% if prev_week %}
+          <a href="{% url 'weekly_review' plan.id prev_week %}" class="btn-secondary text-sm px-4 py-2">← Wk {{ prev_week }}</a>
+          {% endif %}
+          <span class="px-4 py-2 gradient-primary text-white rounded-xl text-sm font-bold">Week {{ week_number }}</span>
+          {% if next_week %}
+          <a href="{% url 'weekly_review' plan.id next_week %}" class="btn-secondary text-sm px-4 py-2">Wk {{ next_week }} →</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if report %}
+    <!-- Summary Cards Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="stat-card animate-fade-in-up stagger-1">
+        <div class="text-2xl mb-2">📅</div>
+        <div class="text-3xl font-bold text-stone-900">{{ report.planned_workouts }}</div>
+        <div class="text-sm text-stone-500">Planned</div>
+      </div>
+      <div class="stat-card animate-fade-in-up stagger-2">
+        <div class="text-2xl mb-2">✅</div>
+        <div class="text-3xl font-bold text-emerald-600">{{ report.completed_workouts }}</div>
+        <div class="text-sm text-stone-500">Completed</div>
+      </div>
+      <div class="stat-card animate-fade-in-up stagger-3">
+        <div class="text-2xl mb-2">❌</div>
+        <div class="text-3xl font-bold text-rose-500">{{ report.skipped_workouts }}</div>
+        <div class="text-sm text-stone-500">Skipped</div>
+      </div>
+      <div class="stat-card animate-fade-in-up stagger-4">
+        <div class="text-2xl mb-2">⭐</div>
+        <div class="text-3xl font-bold text-amber-500">{{ report.average_score|floatformat:0 }}</div>
+        <div class="text-sm text-stone-500">Avg Score</div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6 mb-8">
+
+      <!-- Score Donut Chart -->
+      <div class="glass-card p-6" data-animate>
+        <h3 class="font-bold text-stone-900 mb-4">📊 Week Performance</h3>
+        <canvas id="weekScoreChart" height="220"></canvas>
+      </div>
+
+      <!-- Adherence + Volume -->
+      <div class="space-y-4">
+        <!-- Adherence -->
+        <div class="glass-card p-5" data-animate>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-stone-900">🎯 Adherence</h3>
+            <span class="text-2xl font-black
+              {% if report.adherence_percent >= 80 %}text-emerald-600
+              {% elif report.adherence_percent >= 50 %}text-amber-500
+              {% else %}text-rose-600{% endif %}">
+              {{ report.adherence_percent|floatformat:0 }}%
+            </span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" style="width:{{ report.adherence_percent|floatformat:0 }}%"></div>
+          </div>
+          <p class="text-xs text-stone-400 mt-2">
+            {{ report.completed_workouts }} of {{ report.planned_workouts }} planned workouts completed
+          </p>
+        </div>
+
+        <!-- Volume Change -->
+        <div class="glass-card p-5" data-animate>
+          <h3 class="font-bold text-stone-900 mb-3">📈 Volume Change</h3>
+          <div class="flex items-center gap-3">
+            <div class="text-4xl">
+              {% if report.total_volume_change_percent > 0 %}📈
+              {% elif report.total_volume_change_percent < 0 %}📉
+              {% else %}➡️{% endif %}
+            </div>
+            <div>
+              <div class="text-2xl font-bold
+                {% if report.total_volume_change_percent > 0 %}text-emerald-600
+                {% elif report.total_volume_change_percent < 0 %}text-rose-500
+                {% else %}text-stone-500{% endif %}">
+                {% if report.total_volume_change_percent > 0 %}+{% endif %}{{ report.total_volume_change_percent|floatformat:1 }}%
+              </div>
+              <div class="text-sm text-stone-400">vs. previous week</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recovery Flags -->
+        {% if report.recovery_flags %}
+        <div class="glass-card p-5" data-animate>
+          <h3 class="font-bold text-stone-900 mb-3">⚠️ Recovery Flags</h3>
+          <div class="flex flex-wrap gap-2">
+            {% for flag in report.recovery_flags %}
+            <span class="pill bg-amber-100 text-amber-700">⚡ {{ flag }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- AI Summary -->
+    {% if report.ai_summary %}
+    <div class="glass-card p-6 mb-8 border-l-4 border-rose-400" data-animate>
+      <div class="flex items-center gap-3 mb-3">
+        <span class="text-2xl">🤖</span>
+        <h3 class="font-bold text-stone-900">AI Weekly Summary</h3>
+      </div>
+      <blockquote class="text-stone-600 leading-relaxed text-sm italic">
+        {{ report.ai_summary }}
+      </blockquote>
+    </div>
+    {% endif %}
+
+    <!-- Improvement Suggestions -->
+    {% if improvements %}
+    <div class="mb-8" data-animate>
+      <h2 class="text-xl font-bold text-stone-900 mb-4">💡 Improvement Suggestions</h2>
+      <div class="space-y-4">
+        {% for imp in improvements %}
+        <div class="glass-card p-5 border-l-4
+          {% if imp.priority >= 75 %}border-rose-500
+          {% elif imp.priority >= 50 %}border-amber-400
+          {% else %}border-stone-300{% endif %}">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="pill
+                  {% if imp.priority >= 75 %}bg-rose-100 text-rose-700
+                  {% elif imp.priority >= 50 %}bg-amber-100 text-amber-700
+                  {% else %}bg-stone-100 text-stone-500{% endif %}">
+                  {% if imp.priority >= 75 %}🔴 High{% elif imp.priority >= 50 %}🟡 Medium{% else %}🟢 Low{% endif %}
+                </span>
+                <span class="pill bg-blue-100 text-blue-700">{{ imp.get_change_type_display }}</span>
+                {% if imp.applied %}<span class="pill bg-emerald-100 text-emerald-700">✓ Applied</span>{% endif %}
+              </div>
+              <h4 class="font-bold text-stone-900 mb-1">{{ imp.target_name }}</h4>
+              <p class="text-sm text-stone-500 mb-2">{{ imp.reason }}</p>
+              {% if imp.old_value and imp.new_value %}
+              <div class="flex items-center gap-2 text-sm">
+                <span class="px-2 py-0.5 bg-stone-100 rounded text-stone-500 font-mono">{{ imp.old_value }}</span>
+                <span class="text-stone-400">→</span>
+                <span class="px-2 py-0.5 bg-rose-100 rounded text-rose-600 font-mono font-semibold">{{ imp.new_value }}</span>
+              </div>
+              {% endif %}
+            </div>
+            <div class="text-right text-xs text-stone-400">
+              <div>Priority</div>
+              <div class="text-lg font-bold text-stone-600">{{ imp.priority }}</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- No Report Yet -->
+    <div class="glass-card p-12 text-center" data-animate>
+      <div class="text-6xl mb-4">📊</div>
+      <h2 class="text-xl font-bold text-stone-900 mb-2">Generating Week {{ week_number }} Review…</h2>
+      <p class="text-stone-500 mb-6">Log workouts for this week to get your performance review and AI suggestions.</p>
+      <a href="{% url 'dashboard' %}" class="btn-primary inline-flex">🏋️ Go to Dashboard</a>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  {% if report %}
+  initWeekScoreDonut(
+    'weekScoreChart',
+    {{ report.completed_workouts }},
+    {{ report.skipped_workouts }},
+    {{ report.planned_workouts }}
+  );
+  {% endif %}
+</script>
+{% endblock %}

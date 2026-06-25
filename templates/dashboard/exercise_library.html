@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+{% load workout_tags %}
+
+{% block title %}Exercise Library — WorkoutPro{% endblock %}
+
+{% block content %}
+<div class="flex min-h-screen bg-rose-50">
+  {% include 'partials/sidebar.html' %}
+
+  <main class="flex-1 overflow-y-auto">
+
+    <!-- Hero Banner -->
+    <div class="relative overflow-hidden bg-gradient-to-br from-rose-500 via-pink-500 to-rose-600 px-6 lg:px-10 py-10">
+      <!-- Decorative circles -->
+      <div class="absolute -top-10 -right-10 w-64 h-64 bg-white/10 rounded-full"></div>
+      <div class="absolute -bottom-16 -left-8 w-48 h-48 bg-white/10 rounded-full"></div>
+      <div class="absolute top-4 right-48 w-20 h-20 bg-white/10 rounded-full"></div>
+
+      <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-4xl">📚</span>
+            <h1 class="text-3xl font-black text-white tracking-tight">Exercise Library</h1>
+          </div>
+          <p class="text-rose-100 text-sm max-w-lg">
+            {{ total_count }} curated exercises with video tutorials, form tips, and muscle targets. Exercises in your plan are highlighted.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 text-center">
+          <div class="bg-white/20 backdrop-blur rounded-2xl px-5 py-3">
+            <div class="text-2xl font-black text-white">{{ filtered_count }}</div>
+            <div class="text-xs text-rose-100">Showing</div>
+          </div>
+          <div class="bg-white/20 backdrop-blur rounded-2xl px-5 py-3">
+            <div class="text-2xl font-black text-white">{{ total_count }}</div>
+            <div class="text-xs text-rose-100">Total</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 lg:p-8">
+
+      <!-- Search + Filters Row -->
+      <div class="flex flex-col lg:flex-row gap-4 mb-6">
+        <!-- Search Box -->
+        <form method="get" class="flex-1">
+          <input type="hidden" name="category" value="{{ category }}">
+          <input type="hidden" name="difficulty" value="{{ difficulty }}">
+          <div class="relative">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+            </svg>
+            <input type="text" name="q" value="{{ search }}"
+              placeholder="Search exercises, muscles, equipment…"
+              class="w-full pl-12 pr-4 py-3.5 rounded-2xl border-2 border-stone-100 bg-white text-stone-900 placeholder-stone-400 focus:border-rose-400 focus:ring-4 focus:ring-rose-50 transition-all outline-none text-sm font-medium">
+          </div>
+        </form>
+
+        <!-- Difficulty Filter -->
+        <div class="flex gap-2 flex-wrap">
+          {% for diff_val, diff_label in difficulty_choices %}
+          <a href="?category={{ category }}&difficulty={{ diff_val }}&q={{ search }}"
+            class="px-4 py-2 rounded-xl font-semibold text-sm border-2 transition-all
+            {% if difficulty == diff_val %}bg-rose-500 border-rose-500 text-white shadow-lg shadow-rose-200
+            {% else %}bg-white border-stone-100 text-stone-600 hover:border-rose-300{% endif %}">
+            {{ diff_label }}
+          </a>
+          {% empty %}
+          <a href="?category={{ category }}&difficulty=all&q={{ search }}" class="px-4 py-2 rounded-xl font-semibold text-sm border-2 transition-all {% if difficulty == 'all' %}bg-rose-500 border-rose-500 text-white shadow-lg shadow-rose-200{% else %}bg-white border-stone-100 text-stone-600 hover:border-rose-300{% endif %}">All</a>
+          <a href="?category={{ category }}&difficulty=Beginner&q={{ search }}" class="px-4 py-2 rounded-xl font-semibold text-sm border-2 transition-all {% if difficulty == 'Beginner' %}bg-rose-500 border-rose-500 text-white shadow-lg shadow-rose-200{% else %}bg-white border-stone-100 text-stone-600 hover:border-rose-300{% endif %}">🌱 Beginner</a>
+          <a href="?category={{ category }}&difficulty=Intermediate&q={{ search }}" class="px-4 py-2 rounded-xl font-semibold text-sm border-2 transition-all {% if difficulty == 'Intermediate' %}bg-rose-500 border-rose-500 text-white shadow-lg shadow-rose-200{% else %}bg-white border-stone-100 text-stone-600 hover:border-rose-300{% endif %}">⚡ Intermediate</a>
+          <a href="?category={{ category }}&difficulty=Advanced&q={{ search }}" class="px-4 py-2 rounded-xl font-semibold text-sm border-2 transition-all {% if difficulty == 'Advanced' %}bg-rose-500 border-rose-500 text-white shadow-lg shadow-rose-200{% else %}bg-white border-stone-100 text-stone-600 hover:border-rose-300{% endif %}">🔥 Advanced</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="flex flex-wrap gap-2 mb-8">
+        {% for cat_val, cat_label, cat_emoji, cat_count in categories %}
+        <a href="?category={{ cat_val }}&difficulty={{ difficulty }}&q={{ search }}"
+          id="cat-tab-{{ cat_val }}"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-2xl font-semibold text-sm border-2 transition-all duration-200
+          {% if category == cat_val %}bg-gradient-to-r from-rose-500 to-pink-500 border-transparent text-white shadow-lg shadow-rose-200
+          {% else %}bg-white border-stone-100 text-stone-600 hover:border-rose-300 hover:text-rose-600{% endif %}">
+          <span>{{ cat_emoji }}</span>
+          <span>{{ cat_label }}</span>
+          <span class="{% if category == cat_val %}bg-white/25{% else %}bg-rose-50 text-rose-500{% endif %} text-xs px-1.5 py-0.5 rounded-lg font-bold">{{ cat_count }}</span>
+        </a>
+        {% endfor %}
+      </div>
+
+      <!-- Exercise Grid -->
+      {% if exercises %}
+      <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5" id="exercise-grid">
+        {% for ex in exercises %}
+        <div class="exercise-card group bg-white rounded-3xl border-2 border-stone-100 overflow-hidden hover:border-rose-200 hover:shadow-xl hover:shadow-rose-100 transition-all duration-300"
+             id="exercise-card-{{ forloop.counter }}" data-animate>
+
+          <!-- YouTube Thumbnail + Play Button -->
+          <div class="relative cursor-pointer overflow-hidden bg-stone-900 aspect-video"
+               onclick="openVideoModal('{{ ex.youtube_id }}', '{{ ex.name }}')"
+               id="video-thumb-{{ forloop.counter }}">
+            <img
+              src="https://img.youtube.com/vi/{{ ex.youtube_id }}/mqdefault.jpg"
+              alt="{{ ex.name }} tutorial"
+              class="w-full h-full object-cover opacity-80 group-hover:opacity-60 group-hover:scale-105 transition-all duration-500"
+              loading="lazy"
+              onerror="this.src='https://img.youtube.com/vi/{{ ex.youtube_id }}/default.jpg'"
+            >
+            <!-- Play Button Overlay -->
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="w-14 h-14 rounded-full bg-white/90 shadow-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <svg class="w-6 h-6 text-rose-600 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+            </div>
+            <!-- Category badge on thumbnail -->
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-xl text-xs font-bold backdrop-blur-sm
+                {% if ex.category == 'push' %}bg-rose-500/90 text-white
+                {% elif ex.category == 'pull' %}bg-blue-500/90 text-white
+                {% elif ex.category == 'legs' %}bg-emerald-500/90 text-white
+                {% elif ex.category == 'cardio' %}bg-amber-500/90 text-white
+                {% else %}bg-purple-500/90 text-white{% endif %}">
+                {{ ex.emoji }} {{ ex.category|title }}
+              </span>
+            </div>
+            <!-- In Plan Badge -->
+            {% if ex.name in plan_exercise_names %}
+            <div class="absolute top-3 right-3">
+              <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-500/90 text-white backdrop-blur-sm">
+                ✓ In Your Plan
+              </span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Card Body -->
+          <div class="p-5">
+            <!-- Title + Difficulty -->
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="font-bold text-stone-900 text-lg leading-tight">{{ ex.name }}</h3>
+              <span class="flex-shrink-0 text-xs px-2.5 py-1 rounded-xl font-semibold
+                {% if ex.difficulty == 'Beginner' %}bg-emerald-50 text-emerald-700
+                {% elif ex.difficulty == 'Intermediate' %}bg-amber-50 text-amber-700
+                {% else %}bg-rose-50 text-rose-700{% endif %}">
+                {{ ex.difficulty }}
+              </span>
+            </div>
+
+            <!-- Description -->
+            <p class="text-stone-500 text-sm leading-relaxed mb-3 line-clamp-2">{{ ex.description }}</p>
+
+            <!-- Stats Row -->
+            <div class="flex items-center gap-3 mb-3 text-xs">
+              <div class="flex items-center gap-1 bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg font-semibold">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                {{ ex.sets }} sets
+              </div>
+              <div class="flex items-center gap-1 bg-pink-50 text-pink-700 px-2.5 py-1 rounded-lg font-semibold">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                {{ ex.reps }} reps
+              </div>
+              <div class="flex items-center gap-1 bg-stone-50 text-stone-600 px-2.5 py-1 rounded-lg font-semibold">
+                🔧 {{ ex.equipment }}
+              </div>
+            </div>
+
+            <!-- Muscle Tags -->
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              {% for muscle in ex.muscles %}
+              <span class="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 font-medium">{{ muscle }}</span>
+              {% endfor %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+              <button onclick="openVideoModal('{{ ex.youtube_id }}', '{{ ex.name }}')"
+                class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-semibold text-sm hover:shadow-lg hover:shadow-rose-200 hover:scale-[1.02] transition-all duration-200">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Watch Tutorial
+              </button>
+              <button onclick="toggleTips('{{ forloop.counter }}')"
+                class="px-3 py-2.5 rounded-xl bg-stone-50 text-stone-600 hover:bg-rose-50 hover:text-rose-600 transition-all duration-200"
+                title="Form tips">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </button>
+            </div>
+
+            <!-- Collapsible Tips -->
+            <div id="tips-{{ forloop.counter }}" class="hidden mt-4 p-4 bg-rose-50 rounded-2xl border border-rose-100">
+              <p class="text-xs font-bold text-rose-700 mb-2">💡 Form Tips</p>
+              <ul class="space-y-1.5">
+                {% for tip in ex.tips %}
+                <li class="text-xs text-stone-600 flex items-start gap-2">
+                  <span class="text-rose-400 mt-0.5 flex-shrink-0">✓</span>
+                  {{ tip }}
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% else %}
+      <!-- Empty State -->
+      <div class="bg-white rounded-3xl border-2 border-stone-100 p-16 text-center" data-animate>
+        <div class="text-6xl mb-4">🔍</div>
+        <h2 class="text-xl font-bold text-stone-900 mb-2">No exercises found</h2>
+        <p class="text-stone-500 mb-6">Try adjusting your search or filter criteria.</p>
+        <a href="{% url 'exercise_library' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-semibold hover:shadow-lg transition-all">
+          Clear Filters
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<!-- Video Modal -->
+<div id="video-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+     onclick="if(event.target===this) closeVideoModal()">
+  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+  <div class="relative z-10 w-full max-w-3xl animate-fade-in-up">
+    <!-- Modal Header -->
+    <div class="bg-white rounded-t-3xl px-6 py-4 flex items-center justify-between border-b border-stone-100">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div>
+          <h3 id="modal-title" class="font-bold text-stone-900 text-lg"></h3>
+          <p class="text-xs text-stone-400">Exercise Tutorial · YouTube</p>
+        </div>
+      </div>
+      <button onclick="closeVideoModal()"
+        class="w-9 h-9 flex items-center justify-center rounded-xl bg-stone-100 hover:bg-rose-100 hover:text-rose-600 transition-colors text-stone-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <!-- Video Embed -->
+    <div class="bg-black rounded-b-3xl overflow-hidden aspect-video">
+      <iframe id="video-iframe"
+        src=""
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="w-full h-full border-0">
+      </iframe>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Video Modal
+  function openVideoModal(youtubeId, title) {
+    const modal = document.getElementById('video-modal');
+    const iframe = document.getElementById('video-iframe');
+    const titleEl = document.getElementById('modal-title');
+    iframe.src = `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0`;
+    titleEl.textContent = title;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeVideoModal() {
+    const modal = document.getElementById('video-modal');
+    const iframe = document.getElementById('video-iframe');
+    iframe.src = '';
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  // Escape key closes modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeVideoModal();
+  });
+
+  // Tips toggle
+  function toggleTips(id) {
+    const el = document.getElementById('tips-' + id);
+    if (el) {
+      el.classList.toggle('hidden');
+    }
+  }
+
+  // Live search — filter cards without reload on typing
+  const searchInput = document.querySelector('input[name="q"]');
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      const val = this.value.toLowerCase();
+      document.querySelectorAll('#exercise-grid > div[id^="exercise-card"]').forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = text.includes(val) ? '' : 'none';
+      });
+    });
+  }
+
+  // Animate cards on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }, i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('#exercise-grid > div').forEach(card => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(24px)';
+    card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+    observer.observe(card);
+  });
+</script>
+{% endblock %}

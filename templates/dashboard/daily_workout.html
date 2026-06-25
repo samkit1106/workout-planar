@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load workout_tags %}
+
+{% block title %}{{ workout.day_name|capfirst }} — {{ workout.focus }} — WorkoutPro{% endblock %}
+
+{% block content %}
+<div class="flex min-h-screen bg-rose-50">
+  {% include 'partials/sidebar.html' %}
+
+  <main class="flex-1 p-6 lg:p-8 overflow-y-auto">
+
+    <!-- Back -->
+    <a href="{% url 'plan_detail' workout.weekly_schedule.plan.id %}" class="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-rose-600 mb-6 transition-colors">
+      ← Back to Plan
+    </a>
+
+    <!-- Header Card -->
+    <div class="glass-card p-6 mb-6 animate-fade-in-up">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-xs font-semibold text-rose-500 uppercase tracking-wide">{{ workout.date }}</span>
+            <span class="pill {{ workout.focus|focus_color }}">{{ workout.focus }}</span>
+          </div>
+          <h1 class="text-3xl font-bold text-stone-900 capitalize">{{ workout.day_name }}'s Workout</h1>
+          {% if workout.notes %}
+          <p class="text-stone-500 mt-2 text-sm">{{ workout.notes }}</p>
+          {% endif %}
+        </div>
+        <div class="flex gap-4 text-center">
+          <div class="bg-rose-50 rounded-xl px-4 py-3">
+            <div class="text-2xl font-bold text-rose-600">{{ workout.exercises.count }}</div>
+            <div class="text-xs text-stone-500">Exercises</div>
+          </div>
+          <div class="bg-pink-50 rounded-xl px-4 py-3">
+            <div class="text-2xl font-bold text-pink-600">{{ workout.estimated_duration_minutes|format_duration }}</div>
+            <div class="text-xs text-stone-500">Duration</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exercise Cards -->
+    <div class="space-y-4 mb-8">
+      {% for exercise in workout.exercises.all %}
+      <div class="exercise-card animate-fade-in-up" style="animation-delay: {{ forloop.counter0 }}00ms" data-animate>
+        <div class="flex items-start gap-4">
+          <!-- Order badge -->
+          <div class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white font-bold text-sm flex-shrink-0 mt-0.5">
+            {{ exercise.order_index|add:1 }}
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <h3 class="font-bold text-stone-900 text-lg">{{ exercise.name }}</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full font-semibold {{ exercise.type|type_badge }}">
+                {{ exercise.type }}
+              </span>
+            </div>
+
+            <!-- Key Stats -->
+            <div class="flex flex-wrap gap-4 mb-3">
+              {% if exercise.sets and exercise.reps %}
+              <div class="flex items-center gap-1.5 text-sm">
+                <span class="text-stone-400">Sets</span>
+                <span class="font-bold text-stone-800">{{ exercise.sets }}</span>
+                <span class="text-stone-300">×</span>
+                <span class="text-stone-400">Reps</span>
+                <span class="font-bold text-stone-800">{{ exercise.reps }}</span>
+                {% if exercise.weight %}
+                <span class="text-stone-300">@</span>
+                <span class="font-bold text-rose-600">{{ exercise.weight }}kg</span>
+                {% endif %}
+              </div>
+              {% endif %}
+              {% if exercise.duration_minutes %}
+              <div class="flex items-center gap-1.5 text-sm">
+                <span class="text-stone-400">⏱</span>
+                <span class="font-bold text-stone-800">{{ exercise.duration_minutes }}min</span>
+              </div>
+              {% endif %}
+              {% if exercise.rest_seconds %}
+              <div class="flex items-center gap-1.5 text-sm">
+                <span class="text-stone-400">Rest</span>
+                <span class="font-bold text-stone-800">{{ exercise.rest_seconds }}s</span>
+              </div>
+              {% endif %}
+            </div>
+
+            <!-- Intensity Bar -->
+            {% if exercise.intensity %}
+            <div class="mb-3">
+              <div class="flex justify-between text-xs text-stone-400 mb-1">
+                <span>Intensity</span>
+                <span class="font-semibold">{{ exercise.intensity }}/10</span>
+              </div>
+              <div class="intensity-bar">
+                <div class="intensity-bar-fill" style="width: {{ exercise.intensity }}0%"></div>
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Tags Row -->
+            <div class="flex flex-wrap gap-2">
+              {% for muscle in exercise.target_muscle_groups %}
+              <span class="text-xs bg-rose-50 text-rose-600 border border-rose-100 px-2 py-0.5 rounded-full">
+                {{ muscle }}
+              </span>
+              {% endfor %}
+              {% for eq in exercise.equipment %}
+              <span class="text-xs bg-stone-100 text-stone-500 px-2 py-0.5 rounded-full">
+                🔧 {{ eq|title }}
+              </span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="glass-card p-10 text-center">
+        <div class="text-5xl mb-4">📭</div>
+        <p class="text-stone-500">No exercises found for this workout.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- CTA -->
+    <div class="sticky bottom-6">
+      <a href="{% url 'log_workout' workout.id %}" class="btn-primary w-full justify-center text-base py-4 rounded-2xl shadow-lg shadow-rose-200 animate-pulse-glow">
+        🚀 Log This Workout
+      </a>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

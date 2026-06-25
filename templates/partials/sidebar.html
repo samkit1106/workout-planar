@@ -1,0 +1,170 @@
+<!-- Dashboard Sidebar -->
+<aside id="dashboard-sidebar" class="hidden lg:flex flex-col w-64 bg-white border-r border-rose-100 min-h-screen sticky top-16 shrink-0">
+    <!-- Sidebar Header -->
+    <div class="p-5 border-b border-rose-50">
+        <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl gradient-rose flex items-center justify-center text-white font-bold text-sm shadow-rose">
+                {{ user.first_name|default:user.username|make_list|first|upper }}
+            </span>
+            <div class="min-w-0">
+                <p class="text-sm font-semibold text-stone-900 truncate">{{ user.first_name|default:user.username }}</p>
+                <p class="text-xs text-stone-400 truncate">{{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 p-3 space-y-0.5" id="sidebar-nav">
+        <a href="{% url 'dashboard' %}" id="sidebar-link-dashboard"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'dashboard' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">📊</span>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'dashboard' %}" id="sidebar-link-plan"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'plan_detail' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">📋</span>
+            <span>My Plan</span>
+        </a>
+
+        <a href="{% url 'dashboard' %}" id="sidebar-link-log"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'log_workout' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">✍️</span>
+            <span>Log Workout</span>
+        </a>
+
+        <a href="{% url 'progress' %}" id="sidebar-link-progress"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'progress' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">📈</span>
+            <span>Progress</span>
+        </a>
+
+        <a href="{% url 'session_history' %}" id="sidebar-link-history"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'session_history' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">🕐</span>
+            <span>History</span>
+        </a>
+
+        <a href="{% url 'exercise_library' %}" id="sidebar-link-exercises"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'exercise_library' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">📚</span>
+            <span>Exercise Library</span>
+        </a>
+
+        <a href="{% url 'progress_photos' %}" id="sidebar-link-progress-photos"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'progress_photos' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">📸</span>
+            <span>Progress Photos</span>
+        </a>
+
+        <a href="{% url 'form_checker' %}" id="sidebar-link-form-checker"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'form_checker' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">🤸</span>
+            <span>AI Form Checker</span>
+            <span class="ml-auto text-xs bg-violet-100 text-violet-600 px-1.5 py-0.5 rounded-lg font-bold">AI</span>
+        </a>
+
+        <a href="{% url 'diet_plan' %}" id="sidebar-link-diet"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'diet_plan' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">🥗</span>
+            <span>Diet Plan</span>
+        </a>
+
+        <a href="{% url 'diet_generator' %}" id="sidebar-link-diet-generator"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'diet_generator' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">🍳</span>
+            <span>Ingredient Planner</span>
+        </a>
+
+        <a href="{% url 'dashboard' %}" id="sidebar-link-review"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group {% if request.resolver_match.url_name == 'weekly_review' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">📝</span>
+            <span>Weekly Review</span>
+        </a>
+
+        <hr class="my-3 border-rose-100">
+
+        <a href="{% url 'onboarding_profile' %}" id="sidebar-link-settings"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group text-stone-500 hover:bg-rose-50 hover:text-rose-600">
+            <span class="text-lg group-hover:scale-110 transition-transform duration-200">⚙️</span>
+            <span>Profile Settings</span>
+        </a>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-rose-50">
+        <a href="{% url 'logout' %}" id="sidebar-logout"
+           class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl text-sm font-medium text-red-500 bg-red-50 hover:bg-red-100 transition-all duration-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Sign Out
+        </a>
+    </div>
+</aside>
+
+<!-- Mobile Sidebar Toggle Button -->
+<button id="mobile-sidebar-toggle"
+        onclick="document.getElementById('mobile-sidebar-drawer').classList.toggle('-translate-x-full')"
+        class="lg:hidden fixed bottom-6 left-6 z-40 w-12 h-12 rounded-full gradient-rose shadow-rose-lg flex items-center justify-center text-white hover:scale-110 transition-all duration-300">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+
+<!-- Mobile Sidebar Drawer -->
+<div id="mobile-sidebar-drawer" class="lg:hidden fixed inset-y-0 left-0 w-72 bg-white/95 backdrop-blur-2xl shadow-2xl z-50 transform -translate-x-full transition-transform duration-300">
+    <!-- Close button -->
+    <div class="flex items-center justify-between p-4 border-b border-rose-100">
+        <div class="flex items-center gap-2">
+            <span class="text-xl">🏋️</span>
+            <span class="text-lg font-bold text-gradient-rose">Menu</span>
+        </div>
+        <button id="mobile-sidebar-close"
+                onclick="document.getElementById('mobile-sidebar-drawer').classList.add('-translate-x-full')"
+                class="w-8 h-8 rounded-lg hover:bg-rose-50 flex items-center justify-center transition-colors">
+            <svg class="w-5 h-5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+    <!-- Mobile Nav Links -->
+    <nav class="p-3 space-y-0.5">
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>📊</span> Dashboard
+        </a>
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'plan_detail' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>📋</span> My Plan
+        </a>
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'log_workout' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>✍️</span> Log Workout
+        </a>
+        <a href="{% url 'progress' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'progress' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>📈</span> Progress
+        </a>
+        <a href="{% url 'session_history' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'session_history' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>🕐</span> History
+        </a>
+        <a href="{% url 'exercise_library' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'exercise_library' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>📚</span> Exercise Library
+        </a>
+        <a href="{% url 'progress_photos' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'progress_photos' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>📸</span> Progress Photos
+        </a>
+        <a href="{% url 'form_checker' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'form_checker' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>🤸</span> AI Form Checker <span class="ml-auto text-xs bg-violet-100 text-violet-600 px-1.5 py-0.5 rounded-lg font-bold">AI</span>
+        </a>
+        <a href="{% url 'diet_plan' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'diet_plan' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>🥗</span> Diet Plan
+        </a>
+        <a href="{% url 'diet_generator' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'diet_generator' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>🍳</span> Ingredient Planner
+        </a>
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'weekly_review' %}bg-rose-100 text-rose-600{% else %}text-stone-500 hover:bg-rose-50{% endif %}">
+            <span>📝</span> Weekly Review
+        </a>
+        <hr class="my-2 border-rose-100">
+        <a href="{% url 'onboarding_profile' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-500 hover:bg-rose-50 transition-all duration-200">
+            <span>⚙️</span> Profile Settings
+        </a>
+        <a href="{% url 'logout' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-all duration-200">
+            <span>🚪</span> Sign Out
+        </a>
+    </nav>
+</div>

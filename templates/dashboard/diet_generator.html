@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load workout_tags %}
+
+{% block title %}Ingredient Diet Planner — WorkoutPro{% endblock %}
+
+{% block content %}
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    {% include 'partials/sidebar.html' %}
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-6 lg:p-8 overflow-y-auto bg-rose-50/30">
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-extrabold text-stone-900 tracking-tight flex items-center gap-3">
+                    <span>🍳</span> Ingredient-Based Diet Planner
+                </h1>
+                <p class="text-sm text-stone-500 mt-1">
+                    Enter the ingredients you have, and our planner will construct a healthy daily diet plan for you.
+                </p>
+            </div>
+            
+            <a href="{% url 'diet_plan' %}" class="btn-secondary text-sm px-4 py-2 flex items-center gap-2 self-start md:self-auto">
+                <span>🥗</span> View Standard Plans
+            </a>
+        </div>
+
+        <!-- Inputs Form Card -->
+        <div class="glass-card p-6 mb-8 bg-white/70 border border-rose-100/50 shadow-lg rounded-2xl">
+            <form method="post" id="diet-generator-form" class="space-y-6">
+                {% csrf_token %}
+                
+                <div>
+                    <label for="ingredients-input" class="block text-sm font-semibold text-stone-800 mb-2">
+                        🥕 What ingredients do you have?
+                    </label>
+                    <div class="relative">
+                        <textarea name="ingredients" id="ingredients-input" rows="2" 
+                                  placeholder="e.g. oats, milk, banana, eggs, chicken, spinach, potato..."
+                                  class="w-full p-4 rounded-2xl border border-stone-200 bg-white text-stone-900 placeholder-stone-400 text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-100 transition-all duration-300">{{ ingredients }}</textarea>
+                    </div>
+                    
+                    <!-- Suggestions Pills -->
+                    <div class="mt-3 flex flex-wrap gap-2 items-center">
+                        <span class="text-xs text-stone-400 font-bold">Quick add:</span>
+                        {% for sug in "oats, milk, banana, eggs, chicken, spinach, tofu, paneer, brown rice, sweet potato"|make_list %}
+                        <!-- We split by comma in JS/HTML but since django template makes make_list character-based, we'll manually define suggestions in html -->
+                        {% endfor %}
+                        
+                        <button type="button" onclick="addIngredient('oats')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">🥣 Oats</button>
+                        <button type="button" onclick="addIngredient('milk')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">🥛 Milk</button>
+                        <button type="button" onclick="addIngredient('banana')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">🍌 Banana</button>
+                        <button type="button" onclick="addIngredient('eggs')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">🍳 Eggs</button>
+                        <button type="button" onclick="addIngredient('chicken')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">🍗 Chicken</button>
+                        <button type="button" onclick="addIngredient('spinach')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">🌿 Spinach</button>
+                        <button type="button" onclick="addIngredient('tofu')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">⬜ Tofu</button>
+                        <button type="button" onclick="addIngredient('paneer')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">🧀 Paneer</button>
+                        <button type="button" onclick="addIngredient('sweet potato')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">🍠 Sweet Potato</button>
+                        <button type="button" onclick="addIngredient('brown rice')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition-colors">🌾 Brown Rice</button>
+                        <button type="button" onclick="clearIngredients()" class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold px-2.5 py-1 rounded-lg transition-colors ml-auto">Clear ✕</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-rose-50 pt-5">
+                    <!-- Veg / Non-Veg Preference -->
+                    <div>
+                        <span class="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-2">Diet Preference</span>
+                        <div class="flex bg-rose-50/50 p-1 rounded-xl w-fit border border-rose-100/30">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="type" value="veg" class="peer sr-only" {% if diet_type == 'veg' %}checked{% endif %}>
+                                <span class="peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:shadow-sm px-4 py-2 rounded-lg text-xs font-bold text-stone-500 hover:text-emerald-600 transition-all inline-block">
+                                    🌿 Vegetarian
+                                </span>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="type" value="nonveg" class="peer sr-only" {% if diet_type == 'nonveg' %}checked{% endif %}>
+                                <span class="peer-checked:bg-rose-600 peer-checked:text-white peer-checked:shadow-sm px-4 py-2 rounded-lg text-xs font-bold text-stone-500 hover:text-rose-600 transition-all inline-block">
+                                    🍗 Non-Vegetarian
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="generate-diet-btn"
+                            class="px-8 py-3.5 rounded-2xl text-white font-bold bg-gradient-to-r from-rose-500 to-pink-500 shadow-lg shadow-rose-200 hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 flex items-center justify-center gap-2 self-stretch sm:self-auto">
+                        ✨ Generate Custom Diet
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% if results %}
+        <!-- Dynamic Target Alignment -->
+        <div class="glass-card p-6 mb-8 bg-white/70 border border-rose-100/50 shadow-lg rounded-2xl animate-fade-in">
+            <h2 class="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
+                <span>🎯</span> Custom Plan Daily Targets (Sum of Meals)
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- Calories -->
+                <div class="bg-rose-50/50 p-4 rounded-xl border border-rose-100/30">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-stone-500 uppercase">Calories</span>
+                        <span class="text-[10px] bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded font-bold">Target: {{ daily_targets.calories }}</span>
+                    </div>
+                    <p class="text-2xl font-black text-rose-600">{{ totals.calories }} <span class="text-xs font-medium text-stone-400">kcal</span></p>
+                    <div class="w-full bg-rose-100 h-2 rounded-full mt-2 overflow-hidden">
+                        <div class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: {% if totals.calories > daily_targets.calories %}100%{% else %}{{ totals.calories|percentage_bar_width:daily_targets.calories }}{% endif %}"></div>
+                    </div>
+                </div>
+
+                <!-- Protein -->
+                <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100/30">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-stone-500 uppercase">Protein</span>
+                        <span class="text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-bold">Target: {{ daily_targets.protein }}g</span>
+                    </div>
+                    <p class="text-2xl font-black text-emerald-600">{{ totals.protein }} <span class="text-xs font-medium text-stone-400">g</span></p>
+                    <div class="w-full bg-emerald-100 h-2 rounded-full mt-2 overflow-hidden">
+                        <div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: {% if totals.protein > daily_targets.protein %}100%{% else %}{{ totals.protein|percentage_bar_width:daily_targets.protein }}{% endif %}"></div>
+                    </div>
+                </div>
+
+                <!-- Carbs -->
+                <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-100/30">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-stone-500 uppercase">Carbs</span>
+                        <span class="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold">Target: {{ daily_targets.carbs }}g</span>
+                    </div>
+                    <p class="text-2xl font-black text-amber-600">{{ totals.carbs }} <span class="text-xs font-medium text-stone-400">g</span></p>
+                    <div class="w-full bg-amber-100 h-2 rounded-full mt-2 overflow-hidden">
+                        <div class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: {% if totals.carbs > daily_targets.carbs %}100%{% else %}{{ totals.carbs|percentage_bar_width:daily_targets.carbs }}{% endif %}"></div>
+                    </div>
+                </div>
+
+                <!-- Fat -->
+                <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-100/30">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-stone-500 uppercase">Fat</span>
+                        <span class="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold">Target: {{ daily_targets.fat }}g</span>
+                    </div>
+                    <p class="text-2xl font-black text-blue-600">{{ totals.fat }} <span class="text-xs font-medium text-stone-400">g</span></p>
+                    <div class="w-full bg-blue-100 h-2 rounded-full mt-2 overflow-hidden">
+                        <div class="bg-blue-500 h-full rounded-full transition-all duration-500" style="width: {% if totals.fat > daily_targets.fat %}100%{% else %}{{ totals.fat|percentage_bar_width:daily_targets.fat }}{% endif %}"></div>
+                    </div>
+                </div>
+
+                <!-- Fiber -->
+                <div class="bg-purple-50/50 p-4 rounded-xl border border-purple-100/30">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-stone-500 uppercase">Fiber</span>
+                        <span class="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-bold">Target: {{ daily_targets.fiber }}g</span>
+                    </div>
+                    <p class="text-2xl font-black text-purple-600">{{ totals.fiber }} <span class="text-xs font-medium text-stone-400">g</span></p>
+                    <div class="w-full bg-purple-100 h-2 rounded-full mt-2 overflow-hidden">
+                        <div class="bg-purple-500 h-full rounded-full transition-all duration-500" style="width: {% if totals.fiber > daily_targets.fiber %}100%{% else %}{{ totals.fiber|percentage_bar_width:daily_targets.fiber }}{% endif %}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline of Custom Meals -->
+        <div class="space-y-6 animate-fade-in" style="animation-delay: 0.1s;">
+            {% for meal in results.meals %}
+            <div class="glass-card bg-white/80 rounded-2xl border border-rose-100 p-6 shadow-sm relative overflow-hidden transition-all duration-300 hover:shadow-md">
+                <!-- Meal Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-rose-50 pb-4 mb-4 gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center border border-rose-100/30 shadow-inner">
+                            {{ meal.emoji }}
+                        </span>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-lg font-bold text-stone-900">{{ meal.meal_name }}</h3>
+                                {% if meal.is_custom %}
+                                <span class="text-[10px] font-extrabold uppercase bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">
+                                    ✨ Dynamic Recipe Builder
+                                </span>
+                                {% else %}
+                                <span class="text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                                    📂 Database Match
+                                </span>
+                                {% endif %}
+                            </div>
+                            <p class="text-xs text-stone-400 font-semibold flex items-center gap-1">
+                                <span>⏰</span> {{ meal.meal_time }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Highlighted Matching Ingredients -->
+                    {% if meal.primary.ingredients_used %}
+                    <div class="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
+                        <span class="text-[10px] text-stone-400 font-bold uppercase mr-1">Used:</span>
+                        {% for ing in meal.primary.ingredients_used %}
+                        <span class="text-[10px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md font-bold">
+                            {{ ing }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Option Details Panel -->
+                <div class="meal-option-panel">
+                    {% include 'dashboard/partials/diet_item_detail.html' with item=meal.primary %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% else %}
+        <!-- Empty State -->
+        <div class="glass-card bg-white/60 border border-dashed border-rose-200/80 rounded-3xl p-16 text-center animate-fade-in">
+            <span class="text-6xl mb-4 block">🍳</span>
+            <h2 class="text-xl font-bold text-stone-900 mb-2">Build Your Customized Diet</h2>
+            <p class="text-stone-500 max-w-md mx-auto mb-6">
+                Type the ingredients you currently have in your kitchen, separate them with commas, choose your diet type, and build a tailored meal plan in seconds!
+            </p>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<script>
+function addIngredient(val) {
+    const input = document.getElementById('ingredients-input');
+    let current = input.value.trim();
+    
+    // Check if ingredient already exists in input
+    const cleanedVal = val.toLowerCase().strip ? val.toLowerCase().strip() : val.toLowerCase();
+    const existing = current.split(',').map(i => i.trim().toLowerCase());
+    
+    if (existing.includes(cleanedVal)) {
+        return; // already added
+    }
+    
+    if (current === "") {
+        input.value = val;
+    } else {
+        // Check if ends with a comma
+        if (current.endsWith(',')) {
+            input.value = current + " " + val;
+        } else {
+            input.value = current + ", " + val;
+        }
+    }
+    input.focus();
+}
+
+function clearIngredients() {
+    document.getElementById('ingredients-input').value = "";
+    document.getElementById('ingredients-input').focus();
+}
+</script>
+{% endblock %}

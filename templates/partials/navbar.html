@@ -1,0 +1,148 @@
+<!-- Navbar — Sticky Glassmorphism -->
+<nav id="main-navbar" class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-rose-100/50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <!-- Logo -->
+            <a href="{% url 'landing' %}" class="flex items-center gap-2 group" id="navbar-logo">
+                <span class="text-2xl group-hover:scale-110 transition-transform duration-300">🏋️</span>
+                <span class="text-xl font-bold text-gradient-rose">WorkoutPro</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center gap-1" id="navbar-desktop-links">
+                {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" id="nav-dashboard"
+                   class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-rose-50 {% if request.resolver_match.url_name == 'dashboard' %}bg-rose-100 text-rose-600{% else %}text-stone-600 hover:text-rose-600{% endif %}">
+                    Dashboard
+                </a>
+                <a href="{% url 'progress' %}" id="nav-progress"
+                   class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-rose-50 {% if request.resolver_match.url_name == 'progress' %}bg-rose-100 text-rose-600{% else %}text-stone-600 hover:text-rose-600{% endif %}">
+                    Progress
+                </a>
+                <a href="{% url 'session_history' %}" id="nav-history"
+                   class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-rose-50 {% if request.resolver_match.url_name == 'session_history' %}bg-rose-100 text-rose-600{% else %}text-stone-600 hover:text-rose-600{% endif %}">
+                    History
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Desktop Right Section -->
+            <div class="hidden md:flex items-center gap-3" id="navbar-desktop-actions">
+                {% if user.is_authenticated %}
+                <!-- User Avatar & Dropdown -->
+                <div class="relative" id="user-dropdown-container">
+                    <button id="user-dropdown-btn"
+                            onclick="document.getElementById('user-dropdown-menu').classList.toggle('hidden')"
+                            class="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-xl hover:bg-rose-50 transition-all duration-300 group">
+                        <span class="text-sm font-medium text-stone-700 group-hover:text-rose-600 transition-colors">{{ user.first_name|default:user.username }}</span>
+                        <span class="w-8 h-8 rounded-full gradient-rose flex items-center justify-center text-white text-sm font-semibold shadow-rose">
+                            {{ user.first_name|default:user.username|make_list|first|upper }}
+                        </span>
+                    </button>
+                    <div id="user-dropdown-menu" class="hidden absolute right-0 top-full mt-2 w-48 glass-strong rounded-2xl shadow-rose-lg border border-rose-100 py-2 animate-fade-in">
+                        <a href="{% url 'dashboard' %}" class="block px-4 py-2 text-sm text-stone-600 hover:bg-rose-50 hover:text-rose-600 transition-colors">
+                            My Dashboard
+                        </a>
+                        <a href="{% url 'progress' %}" class="block px-4 py-2 text-sm text-stone-600 hover:bg-rose-50 hover:text-rose-600 transition-colors">
+                            My Progress
+                        </a>
+                        <hr class="my-1 border-rose-100">
+                        <a href="{% url 'logout' %}" id="nav-logout" class="block px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition-colors">
+                            Sign Out
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}" id="nav-login"
+                   class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:text-rose-600 hover:bg-rose-50 transition-all duration-300">
+                    Sign In
+                </a>
+                <a href="{% url 'register' %}" id="nav-signup"
+                   class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white gradient-rose shadow-rose hover:shadow-rose-lg hover:scale-[1.02] transition-all duration-300">
+                    Get Started
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Hamburger -->
+            <button id="mobile-menu-btn"
+                    onclick="document.getElementById('mobile-menu-panel').classList.toggle('translate-x-full')"
+                    class="md:hidden flex items-center justify-center w-10 h-10 rounded-xl hover:bg-rose-50 transition-colors">
+                <svg class="w-5 h-5 text-stone-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Slide-in Menu -->
+    <div id="mobile-menu-panel"
+         class="fixed inset-y-0 right-0 w-72 bg-white/95 backdrop-blur-2xl shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out md:hidden">
+        <div class="flex items-center justify-between p-4 border-b border-rose-100">
+            <span class="text-lg font-bold text-gradient-rose">🏋️ WorkoutPro</span>
+            <button id="mobile-menu-close-btn"
+                    onclick="document.getElementById('mobile-menu-panel').classList.add('translate-x-full')"
+                    class="w-8 h-8 rounded-lg hover:bg-rose-50 flex items-center justify-center transition-colors">
+                <svg class="w-5 h-5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="p-4 flex flex-col gap-1">
+            {% if user.is_authenticated %}
+            <!-- User Info -->
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-rose-50 mb-3">
+                <span class="w-10 h-10 rounded-full gradient-rose flex items-center justify-center text-white font-semibold shadow-rose">
+                    {{ user.first_name|default:user.username|make_list|first|upper }}
+                </span>
+                <div>
+                    <p class="text-sm font-semibold text-stone-900">{{ user.first_name|default:user.username }}</p>
+                    <p class="text-xs text-stone-500">{{ user.email }}</p>
+                </div>
+            </div>
+            <a href="{% url 'dashboard' %}" id="mobile-nav-dashboard"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard' %}bg-rose-100 text-rose-600{% else %}text-stone-600 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+                <span>📊</span> Dashboard
+            </a>
+            <a href="{% url 'progress' %}" id="mobile-nav-progress"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'progress' %}bg-rose-100 text-rose-600{% else %}text-stone-600 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+                <span>📈</span> Progress
+            </a>
+            <a href="{% url 'session_history' %}" id="mobile-nav-history"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 {% if request.resolver_match.url_name == 'session_history' %}bg-rose-100 text-rose-600{% else %}text-stone-600 hover:bg-rose-50 hover:text-rose-600{% endif %}">
+                <span>🕐</span> History
+            </a>
+            <hr class="my-2 border-rose-100">
+            <a href="{% url 'logout' %}" id="mobile-nav-logout"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-all duration-200">
+                <span>🚪</span> Sign Out
+            </a>
+            {% else %}
+            <a href="{% url 'login' %}" id="mobile-nav-login"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-600 hover:bg-rose-50 hover:text-rose-600 transition-all duration-200">
+                <span>🔑</span> Sign In
+            </a>
+            <a href="{% url 'register' %}" id="mobile-nav-signup"
+               class="mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white gradient-rose shadow-rose transition-all duration-200">
+                <span>🚀</span> Get Started
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Mobile Menu Backdrop -->
+    <div id="mobile-menu-backdrop"
+         onclick="document.getElementById('mobile-menu-panel').classList.add('translate-x-full')"
+         class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 hidden md:hidden"></div>
+</nav>
+
+<!-- Close dropdown on outside click -->
+<script>
+    document.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('user-dropdown-container');
+        const menu = document.getElementById('user-dropdown-menu');
+        if (dropdown && menu && !dropdown.contains(e.target)) {
+            menu.classList.add('hidden');
+        }
+    });
+</script>

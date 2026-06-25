@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Your Profile — Step 1 — WorkoutPro{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="min-h-[calc(100vh-4rem)] bg-rose-50 flex items-center justify-center p-6 sm:p-12">
+    <div class="w-full max-w-xl">
+        <!-- Step Indicator -->
+        <div class="flex items-center justify-center gap-3 mb-8" id="onboarding-step-indicator">
+            <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full gradient-rose flex items-center justify-center text-white text-sm font-bold shadow-rose">1</span>
+                <span class="text-sm font-semibold text-rose-600">Profile</span>
+            </div>
+            <div class="w-12 h-0.5 bg-stone-200 rounded-full"></div>
+            <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-stone-200 flex items-center justify-center text-stone-400 text-sm font-bold">2</span>
+                <span class="text-sm font-medium text-stone-400">Preferences</span>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="glass rounded-2xl border border-rose-100/50 shadow-lg shadow-rose-100 p-8 sm:p-10" id="onboarding-profile-card">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center mx-auto mb-4 shadow-rose">
+                    <span class="text-3xl">🏃</span>
+                </div>
+                <h1 class="text-2xl font-bold text-stone-900 mb-2">Tell Us About Yourself</h1>
+                <p class="text-stone-500">We use this information to create your personalized plan.</p>
+            </div>
+
+            <!-- Error Messages -->
+            {% if form.errors %}
+            <div id="profile-form-errors" class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-100">
+                {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                <p class="text-sm text-red-600 flex items-center gap-2">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01"/></svg>
+                    {{ error }}
+                </p>
+                {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'onboarding_profile' %}" id="onboarding-profile-form" class="space-y-5">
+                {% csrf_token %}
+
+                <!-- Current Weight -->
+                <div id="field-current-weight">
+                    <label for="id_current_weight" class="block text-sm font-medium text-stone-700 mb-1.5">
+                        Current Weight (kg)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+                        </span>
+                        {{ form.current_weight }}
+                    </div>
+                    {% if form.current_weight.errors %}
+                    <p class="mt-1 text-xs text-red-500">{{ form.current_weight.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Height -->
+                <div id="field-height">
+                    <label for="id_height" class="block text-sm font-medium text-stone-700 mb-1.5">
+                        Height (cm)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                        </span>
+                        {{ form.height }}
+                    </div>
+                    {% if form.height.errors %}
+                    <p class="mt-1 text-xs text-red-500">{{ form.height.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Body Fat % -->
+                <div id="field-body-fat">
+                    <label for="id_body_fat" class="block text-sm font-medium text-stone-700 mb-1.5">
+                        Body Fat % <span class="text-stone-400 font-normal">(optional)</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg>
+                        </span>
+                        {{ form.body_fat_percent }}
+                    </div>
+                    {% if form.body_fat_percent.errors %}
+                    <p class="mt-1 text-xs text-red-500">{{ form.body_fat_percent.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Target Weight -->
+                <div id="field-target-weight">
+                    <label for="id_target_weight" class="block text-sm font-medium text-stone-700 mb-1.5">
+                        Target Weight (kg)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                        </span>
+                        {{ form.target_weight }}
+                    </div>
+                    {% if form.target_weight.errors %}
+                    <p class="mt-1 text-xs text-red-500">{{ form.target_weight.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Target Body Fat -->
+                <div id="field-target-body-fat">
+                    <label for="id_target_body_fat" class="block text-sm font-medium text-stone-700 mb-1.5">
+                        Target Body Fat %
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        </span>
+                        {{ form.target_body_fat_percent }}
+                    </div>
+                    {% if form.target_body_fat_percent.errors %}
+                    <p class="mt-1 text-xs text-red-500">{{ form.target_body_fat_percent.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Continue Button -->
+                <button type="submit" id="profile-continue-btn"
+                        class="w-full py-3.5 rounded-2xl text-white font-semibold gradient-rose shadow-rose hover:shadow-rose-lg hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 flex items-center justify-center gap-2 mt-8">
+                    Continue
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const inputs = document.querySelectorAll('#onboarding-profile-form input[type="number"], #onboarding-profile-form input[type="text"]');
+        inputs.forEach(input => {
+            input.classList.add(
+                'w-full', 'pl-12', 'pr-4', 'py-3', 'rounded-2xl', 'border', 'border-stone-200',
+                'bg-white', 'text-stone-900', 'placeholder-stone-400', 'text-sm',
+                'transition-all', 'duration-300',
+                'hover:border-rose-300', 'focus:border-rose-500', 'focus:ring-2', 'focus:ring-rose-100'
+            );
+        });
+    });
+</script>
+{% endblock %}

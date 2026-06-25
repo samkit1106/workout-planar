@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load workout_tags %}
+
+{% block title %}Log Workout — {{ workout.focus }} — WorkoutPro{% endblock %}
+
+{% block content %}
+<div class="flex min-h-screen bg-rose-50">
+  {% include 'partials/sidebar.html' %}
+
+  <main class="flex-1 p-6 lg:p-8 overflow-y-auto">
+
+    <!-- Header -->
+    <div class="mb-6 animate-fade-in-up">
+      <a href="{% url 'daily_workout' workout.id %}" class="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-rose-600 mb-4 transition-colors">
+        ← Back to Workout
+      </a>
+      <div class="glass-card p-5">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl gradient-primary flex items-center justify-center text-white text-xl">📝</div>
+          <div>
+            <h1 class="text-2xl font-bold text-stone-900">Log Your Workout</h1>
+            <p class="text-stone-500 text-sm capitalize">{{ workout.day_name }} · <span class="{{ workout.focus|focus_color }} px-2 py-0.5 rounded-lg text-xs font-semibold">{{ workout.focus }}</span> · {{ workout.date }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form method="post" id="workout-log-form">
+      {% csrf_token %}
+
+      <!-- Session Status -->
+      <div class="glass-card p-5 mb-6 animate-fade-in-up stagger-1">
+        <h2 class="font-bold text-stone-900 mb-3">How did the session go?</h2>
+        <div class="flex flex-wrap gap-3" id="session-status-group">
+          {% for value, label in status_choices %}
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="status" value="{{ value }}"
+              {% if value == 'completed' %}checked{% endif %}
+              class="sr-only" onchange="updateStatusPill(this)">
+            <span class="status-pill-btn px-5 py-2 rounded-xl font-semibold text-sm border-2 transition-all
+              {% if value == 'completed' %}border-emerald-500 bg-emerald-50 text-emerald-700
+              {% elif value == 'partial' %}border-stone-200 bg-white text-stone-500
+              {% else %}border-stone-200 bg-white text-stone-500{% endif %}"
+              data-value="{{ value }}"
+              data-active-class="{% if value == 'completed' %}border-emerald-500 bg-emerald-50 text-emerald-700{% elif value == 'partial' %}border-amber-500 bg-amber-50 text-amber-700{% else %}border-rose-500 bg-rose-50 text-rose-700{% endif %}"
+              onclick="selectStatus('{{ value }}')">
+              {% if value == 'completed' %}✅{% elif value == 'partial' %}⚡{% else %}❌{% endif %} {{ label }}
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Exercise Cards -->
+      <div class="space-y-5 mb-8">
+        {% for exercise in exercises %}
+        <div class="glass-card p-5 animate-fade-in-up" id="exercise-card-{{ forloop.counter0 }}" data-animate>
+
+          <!-- Exercise Header -->
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center text-white text-xs font-bold">{{ forloop.counter }}</span>
+                <h3 class="font-bold text-stone-900 text-lg">{{ exercise.name }}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full {{ exercise.type|type_badge }}">{{ exercise.type }}</span>
+              </div>
+              <!-- Planned values as reference -->
+              <p class="text-sm text-stone-400 ml-9">
+                Planned:
+                {% if exercise.sets and exercise.reps %}{{ exercise.sets }}×{{ exercise.reps }}{% if exercise.weight %} @ {{ exercise.weight }}kg{% endif %}{% endif %}
+                {% if exercise.duration_minutes %}{{ exercise.duration_minutes }}min{% endif %}
+                {% if exercise.intensity %}· Intensity {{ exercise.intensity }}/10{% endif %}
+                {% if exercise.rest_seconds %}· Rest {{ exercise.rest_seconds }}s{% endif %}
+              </p>
+            </div>
+            <!-- Skip Toggle -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <span class="text-sm text-stone-500">Skip</span>
+              <div class="toggle-switch">
+                <input type="checkbox" name="skip_{{ forloop.counter0 }}" id="skip-{{ forloop.counter0 }}"
+                  onchange="toggleSkipExercise({{ forloop.counter0 }})">
+                <span class="toggle-slider"></span>
+              </div>
+            </label>
+          </div>
+
+          <!-- Hidden fields -->
+          <input type="hidden" name="exercise_name_{{ forloop.counter0 }}" value="{{ exercise.name }}">
+          <input type="hidden" name="exercise_type_{{ forloop.counter0 }}" value="{{ exercise.type }}">
+
+          <!-- Input Fields -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-4" id="inputs-{{ forloop.counter0 }}">
+            {% if exercise.type == 'strength' %}
+            <div class="form-group">
+              <label>Sets Done</label>
+              <input type="number" name="sets_{{ forloop.counter0 }}" min="0" max="20"
+                placeholder="{{ exercise.sets|default:'—' }}" class="form-input" id="sets-{{ forloop.counter0 }}">
+            </div>
+            <div class="form-group">
+              <label>Reps Done</label>
+              <input type="number" name="reps_{{ forloop.counter0 }}" min="0" max="100"
+                placeholder="{{ exercise.reps|default:'—' }}" class="form-input" id="reps-{{ forloop.counter0 }}">
+            </div>
+            <div class="form-group">
+              <label>Weight (kg)</label>
+              <input type="number" name="weight_{{ forloop.counter0 }}" step="0.5" min="0"
+                placeholder="{{ exercise.weight|default:'0' }}" class="form-input" id="weight-{{ forloop.counter0 }}">
+            </div>
+            {% endif %}
+            {% if exercise.type == 'cardio' or exercise.duration_minutes %}
+            <div class="form-group">
+              <label>Duration (min)</label>
+              <input type="number" name="duration_{{ forloop.counter0 }}" step="0.5" min="0"
+                placeholder="{{ exercise.duration_minutes|default:'—' }}" class="form-input" id="duration-{{ forloop.counter0 }}">
+            </div>
+            {% endif %}
+            <div class="form-group">
+              <label>Intensity (1–10)</label>
+              <input type="range" name="intensity_{{ forloop.counter0 }}" min="1" max="10"
+                value="{{ exercise.intensity|default:7 }}" class="w-full accent-rose-500 mt-3" id="intensity-{{ forloop.counter0 }}"
+                oninput="document.getElementById('intensity-val-{{ forloop.counter0 }}').textContent=this.value">
+              <div class="flex justify-between text-xs text-stone-400 mt-1">
+                <span>Easy</span>
+                <span id="intensity-val-{{ forloop.counter0 }}" class="font-bold text-rose-500">{{ exercise.intensity|default:7 }}</span>
+                <span>Max</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="form-group">
+            <label>Notes (optional)</label>
+            <input type="text" name="notes_{{ forloop.counter0 }}" placeholder="e.g. felt strong, increased weight..."
+              class="form-input text-sm" id="notes-{{ forloop.counter0 }}">
+          </div>
+        </div>
+        {% empty %}
+        <div class="glass-card p-10 text-center">
+          <div class="text-5xl mb-4">📭</div>
+          <p class="text-stone-500">No exercises to log for this workout.</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Submit -->
+      <div class="sticky bottom-6">
+        <button type="submit" class="btn-primary w-full justify-center text-base py-4 rounded-2xl shadow-lg shadow-rose-200">
+          🏆 Submit Workout Log
+        </button>
+      </div>
+    </form>
+
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Status pill selection
+  function selectStatus(value) {
+    document.querySelectorAll('.status-pill-btn').forEach(btn => {
+      btn.classList.remove('border-emerald-500','bg-emerald-50','text-emerald-700',
+        'border-amber-500','bg-amber-50','text-amber-700',
+        'border-rose-500','bg-rose-50','text-rose-700');
+      btn.classList.add('border-stone-200','bg-white','text-stone-500');
+    });
+    const btn = document.querySelector(`.status-pill-btn[data-value="${value}"]`);
+    if (btn) {
+      btn.classList.remove('border-stone-200','bg-white','text-stone-500');
+      btn.classList.add(...btn.dataset.activeClass.split(' '));
+    }
+    document.querySelector(`input[name="status"][value="${value}"]`).checked = true;
+  }
+
+  // Status choices for form
+  const statusChoices = [
+    ['completed','Completed'],
+    ['partial','Partial'],
+    ['skipped','Skipped']
+  ];
+</script>
+{% endblock %}

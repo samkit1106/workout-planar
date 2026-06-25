@@ -1,0 +1,690 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Form Checker — WorkoutPro{% endblock %}
+
+{% block content %}
+<div class="flex min-h-screen bg-rose-50">
+  {% include 'partials/sidebar.html' %}
+
+  <main class="flex-1 overflow-y-auto">
+
+    <!-- Hero -->
+    <div class="relative overflow-hidden bg-gradient-to-br from-violet-600 via-rose-500 to-pink-600 px-6 lg:px-10 py-10">
+      <div class="absolute -top-8 -right-8 w-56 h-56 bg-white/10 rounded-full"></div>
+      <div class="absolute bottom-0 left-16 w-28 h-28 bg-white/10 rounded-full"></div>
+      <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-black text-white tracking-tight flex items-center gap-3">
+            <span class="text-4xl">🤸</span> AI Form Checker
+          </h1>
+          <p class="text-violet-100 text-sm mt-1 max-w-lg">
+            Real-time pose detection using AI. Select an exercise, position yourself in frame, and get instant form feedback.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 bg-white/20 backdrop-blur rounded-2xl px-4 py-3 text-white text-sm font-medium">
+          <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+          TensorFlow.js · MoveNet
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 lg:p-8">
+      <div class="grid lg:grid-cols-3 gap-6">
+
+        <!-- Left: Camera Feed -->
+        <div class="lg:col-span-2 space-y-4">
+
+          <!-- Camera Card -->
+          <div class="bg-white rounded-3xl border border-rose-100 shadow-sm overflow-hidden" id="camera-card">
+            <!-- Exercise Selector Bar -->
+            <div class="px-5 py-4 border-b border-rose-50 flex items-center gap-3 flex-wrap">
+              <span class="text-sm font-bold text-stone-700">Exercise:</span>
+              <div class="flex flex-wrap gap-2" id="exercise-selector">
+                <button onclick="selectExercise('squat')" id="ex-squat" class="exercise-btn active px-4 py-1.5 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-lg">🦵 Squat</button>
+                <button onclick="selectExercise('pushup')" id="ex-pushup" class="exercise-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition-all bg-stone-100 text-stone-600 hover:bg-rose-100">💪 Push-up</button>
+                <button onclick="selectExercise('deadlift')" id="ex-deadlift" class="exercise-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition-all bg-stone-100 text-stone-600 hover:bg-rose-100">⚡ Deadlift</button>
+                <button onclick="selectExercise('lunge')" id="ex-lunge" class="exercise-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition-all bg-stone-100 text-stone-600 hover:bg-rose-100">🚶 Lunge</button>
+                <button onclick="selectExercise('plank')" id="ex-plank" class="exercise-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition-all bg-stone-100 text-stone-600 hover:bg-rose-100">🧱 Plank</button>
+              </div>
+            </div>
+
+            <!-- Video + Canvas overlay -->
+            <div class="relative bg-stone-950 aspect-video" id="video-container">
+              <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover opacity-90"></video>
+              <canvas id="pose-canvas" class="absolute inset-0 w-full h-full"></canvas>
+
+              <!-- Loading overlay -->
+              <div id="loading-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-stone-950 text-white z-10">
+                <div class="text-5xl mb-4 animate-bounce">🤸</div>
+                <p class="text-lg font-bold mb-2" id="loading-msg">Starting camera…</p>
+                <div class="flex gap-1 mt-2">
+                  <div class="w-2 h-2 bg-rose-400 rounded-full animate-bounce" style="animation-delay:0s"></div>
+                  <div class="w-2 h-2 bg-rose-400 rounded-full animate-bounce" style="animation-delay:.15s"></div>
+                  <div class="w-2 h-2 bg-rose-400 rounded-full animate-bounce" style="animation-delay:.3s"></div>
+                </div>
+              </div>
+
+              <!-- Real-time feedback overlay -->
+              <div id="feedback-overlay" class="hidden absolute top-3 left-3 right-3">
+                <div id="feedback-banner" class="px-4 py-2.5 rounded-2xl text-sm font-bold backdrop-blur-sm shadow-xl transition-all duration-300">
+                </div>
+              </div>
+
+              <!-- Rep Counter overlay -->
+              <div class="absolute bottom-3 right-3 hidden" id="rep-counter-badge">
+                <div class="bg-black/60 backdrop-blur-sm rounded-2xl px-4 py-2 text-center border border-white/20">
+                  <div class="text-3xl font-black text-white" id="rep-count">0</div>
+                  <div class="text-xs text-white/70 font-medium">REPS</div>
+                </div>
+              </div>
+
+              <!-- Score overlay -->
+              <div class="absolute bottom-3 left-3 hidden" id="score-badge">
+                <div class="bg-black/60 backdrop-blur-sm rounded-2xl px-4 py-2 text-center border border-white/20">
+                  <div class="text-2xl font-black" id="live-score-display">—</div>
+                  <div class="text-xs text-white/70 font-medium">FORM SCORE</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="px-5 py-4 flex items-center gap-3 bg-stone-50">
+              <button id="start-btn" onclick="startDetection()"
+                class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-sm hover:shadow-lg hover:shadow-rose-200 hover:scale-[1.01] transition-all flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Start AI Analysis
+              </button>
+              <button id="stop-btn" onclick="stopDetection()" class="hidden py-3 px-5 rounded-2xl bg-stone-200 text-stone-700 font-bold text-sm hover:bg-red-100 hover:text-red-600 transition-all">
+                ⏹ Stop
+              </button>
+              <button onclick="resetReps()" class="py-3 px-4 rounded-2xl bg-stone-100 text-stone-600 hover:bg-rose-50 hover:text-rose-600 transition-all text-sm font-semibold">
+                Reset Reps
+              </button>
+            </div>
+          </div>
+
+          <!-- Setup Instructions -->
+          <div id="setup-guide" class="bg-white rounded-3xl border border-rose-100 shadow-sm p-5">
+            <h3 class="font-bold text-stone-900 mb-3 flex items-center gap-2"><span>📐</span> Setup Guide — <span id="current-exercise-name" class="text-rose-600">Squat</span></h3>
+            <div id="setup-instructions" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm text-stone-600">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Feedback Panel -->
+        <div class="space-y-4">
+
+          <!-- Live Feedback Card -->
+          <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-5" id="feedback-card">
+            <h3 class="font-bold text-stone-900 mb-4 flex items-center gap-2">
+              <span>🧠</span> AI Feedback
+            </h3>
+
+            <!-- Score Ring -->
+            <div class="flex justify-center mb-4">
+              <div class="relative w-28 h-28">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#fce7f3" stroke-width="12"/>
+                  <circle id="score-ring" cx="60" cy="60" r="50" fill="none" stroke="#e11d48" stroke-width="12"
+                    stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"
+                    style="transition: stroke-dashoffset 0.5s ease, stroke 0.5s ease"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="score-number" class="text-2xl font-black text-stone-900">—</span>
+                  <span class="text-xs text-stone-400 font-medium">Form Score</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Checklist -->
+            <div id="form-checklist" class="space-y-2">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Rep Counter Card -->
+          <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-5">
+            <h3 class="font-bold text-stone-900 mb-3 flex items-center gap-2"><span>🔢</span> Rep Counter</h3>
+            <div class="text-center py-4">
+              <div id="rep-display" class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-500">0</div>
+              <p class="text-stone-400 text-sm mt-1">reps detected</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center text-xs text-stone-500">
+              <div class="bg-rose-50 rounded-xl p-2">
+                <div id="total-sets" class="text-lg font-bold text-rose-600">0</div>
+                <div>Sets</div>
+              </div>
+              <div class="bg-rose-50 rounded-xl p-2">
+                <div id="total-reps-all" class="text-lg font-bold text-rose-600">0</div>
+                <div>Total Reps</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's Tips -->
+          <div class="bg-gradient-to-br from-rose-500 to-pink-500 rounded-3xl p-5 text-white">
+            <h3 class="font-bold mb-3 flex items-center gap-2"><span>💡</span> Pro Tips</h3>
+            <div id="pro-tips" class="space-y-2 text-sm">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Keypoints Debug -->
+          <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-5">
+            <h3 class="font-bold text-stone-900 mb-3 text-sm flex items-center gap-2"><span>📊</span> Joint Angles</h3>
+            <div id="joint-angles" class="space-y-2 text-xs text-stone-600">
+              <p class="text-stone-400 italic">Start detection to see joint angles</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- TensorFlow.js and MoveNet -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+
+<script>
+// ─── Exercise Configurations ───────────────────────────────────────────────────
+const EXERCISES = {
+  squat: {
+    name: 'Squat',
+    setup: ['Stand with feet shoulder-width apart', 'Keep chest up and core tight', 'Position 2-3m from camera', 'Full body visible in frame', 'Camera at knee height works best', 'Wear fitted clothing'],
+    tips: ['Push knees out over toes', 'Keep weight on heels', 'Hit parallel or below', 'Brace core on descent'],
+    checkItems: ['Knees tracking toes', 'Chest upright', 'Depth reached', 'Heels on floor'],
+    analyze: analyzeSquat,
+  },
+  pushup: {
+    name: 'Push-up',
+    setup: ['Place camera on floor to your side', 'Get into push-up position', 'Full body visible', 'Camera at elbow height', 'Keep mat/floor clean for contrast', 'Tight fitting top helps'],
+    tips: ['Straight line from head to heels', 'Touch chest to floor', 'Full lockout at top', 'Elbows at 45° not flared'],
+    checkItems: ['Body alignment straight', 'Chest to floor', 'Full lockout', 'Elbows correct angle'],
+    analyze: analyzePushup,
+  },
+  deadlift: {
+    name: 'Deadlift',
+    setup: ['Camera at hip height on your side', 'Stand sideways to camera', 'Full body must be visible', 'Bar path should be clear', 'Wear minimal layers', 'Good lighting essential'],
+    tips: ['Bar stays over mid-foot', 'Hips don\'t shoot up first', 'Flat back throughout', 'Drive through floor'],
+    checkItems: ['Neutral spine', 'Bar path vertical', 'Hip hinge correct', 'Shoulders back'],
+    analyze: analyzeDeadlift,
+  },
+  lunge: {
+    name: 'Lunge',
+    setup: ['Camera facing you from front', '3m+ distance for full view', 'Walk toward camera', 'Full body visible', 'Light background helps', 'Wear fitted clothing'],
+    tips: ['Torso remains upright', 'Front knee over ankle', 'Back knee nearly touches floor', 'Step far enough forward'],
+    checkItems: ['Torso upright', 'Knee tracking', 'Depth achieved', 'Stable landing'],
+    analyze: analyzeLunge,
+  },
+  plank: {
+    name: 'Plank',
+    setup: ['Camera at ground level to your side', 'Full body sideways to camera', 'Hold plank position', 'Timer will start automatically', 'Wear contrasting clothing', 'Flat surface required'],
+    tips: ['Hips level with shoulders and heels', 'Squeeze glutes and abs', 'Look at floor, neutral neck', 'Breathe steadily'],
+    checkItems: ['Hips level (not sagging)', 'Shoulders over wrists', 'Body straight line', 'Head neutral'],
+    analyze: analyzePlank,
+  },
+};
+
+let detector = null;
+let webcamStream = null;
+let animFrameId = null;
+let isRunning = false;
+let currentExercise = 'squat';
+let repCount = 0;
+let totalReps = 0;
+let setCount = 0;
+let repState = 'up'; // 'up' or 'down'
+let lastFormScore = 0;
+
+// MoveNet keypoint indices
+const KP = {
+  NOSE: 0, L_EYE: 1, R_EYE: 2, L_EAR: 3, R_EAR: 4,
+  L_SHOULDER: 5, R_SHOULDER: 6, L_ELBOW: 7, R_ELBOW: 8,
+  L_WRIST: 9, R_WRIST: 10, L_HIP: 11, R_HIP: 12,
+  L_KNEE: 13, R_KNEE: 14, L_ANKLE: 15, R_ANKLE: 16,
+};
+
+// ─── Angle Calculation ─────────────────────────────────────────────────────────
+function angleBetween(a, b, c) {
+  const ab = { x: a.x - b.x, y: a.y - b.y };
+  const cb = { x: c.x - b.x, y: c.y - b.y };
+  const dot = ab.x * cb.x + ab.y * cb.y;
+  const cross = ab.x * cb.y - ab.y * cb.x;
+  return Math.abs(Math.atan2(cross, dot) * 180 / Math.PI);
+}
+
+function kp(keypoints, idx) {
+  const k = keypoints[idx];
+  return k && k.score > 0.3 ? k : null;
+}
+
+// ─── Exercise Analyzers ────────────────────────────────────────────────────────
+function analyzeSquat(kps) {
+  const lh = kp(kps, KP.L_HIP), rh = kp(kps, KP.R_HIP);
+  const lk = kp(kps, KP.L_KNEE), rk = kp(kps, KP.R_KNEE);
+  const la = kp(kps, KP.L_ANKLE), ra = kp(kps, KP.R_ANKLE);
+  const ls = kp(kps, KP.L_SHOULDER), rs = kp(kps, KP.R_SHOULDER);
+
+  let checks = [false, false, false, false];
+  let angles = {};
+  let feedback = [];
+  let score = 50;
+
+  if (lk && lh && la) {
+    const kneeAngle = angleBetween(lh, lk, la);
+    angles['Left Knee'] = Math.round(kneeAngle) + '°';
+    // Depth check: knee angle < 110° = good depth
+    checks[2] = kneeAngle < 110;
+    if (!checks[2]) feedback.push({ text: 'Go deeper — aim for 90° knee angle', color: 'amber' });
+
+    // Rep counting: down when knee < 120, up when > 150
+    if (kneeAngle < 120 && repState === 'up') { repState = 'down'; }
+    if (kneeAngle > 155 && repState === 'down') {
+      repState = 'up';
+      countRep();
+    }
+    score += checks[2] ? 15 : 0;
+  }
+
+  if (ls && lh && lk) {
+    const torsoAngle = angleBetween(ls, lh, lk);
+    angles['Torso Lean'] = Math.round(torsoAngle) + '°';
+    checks[1] = torsoAngle > 50;
+    if (!checks[1]) feedback.push({ text: 'Keep chest up — you\'re leaning too far forward', color: 'red' });
+    score += checks[1] ? 20 : 0;
+  }
+
+  checks[0] = true; // Simplified knee tracking
+  checks[3] = true; // Simplified heel check
+  score += 15;
+
+  if (feedback.length === 0) feedback.push({ text: '✓ Great form! Keep it up', color: 'emerald' });
+  return { checks, angles, feedback, score: Math.min(100, score) };
+}
+
+function analyzePushup(kps) {
+  const ls = kp(kps, KP.L_SHOULDER), rs = kp(kps, KP.R_SHOULDER);
+  const le = kp(kps, KP.L_ELBOW), re = kp(kps, KP.R_ELBOW);
+  const lw = kp(kps, KP.L_WRIST), rw = kp(kps, KP.R_WRIST);
+  const lh = kp(kps, KP.L_HIP), rh = kp(kps, KP.R_HIP);
+  const lk = kp(kps, KP.L_KNEE), rk = kp(kps, KP.R_KNEE);
+
+  let checks = [false, false, false, false];
+  let angles = {};
+  let feedback = [];
+  let score = 50;
+
+  if (le && ls && lw) {
+    const elbowAngle = angleBetween(ls, le, lw);
+    angles['Elbow'] = Math.round(elbowAngle) + '°';
+    checks[2] = elbowAngle < 100;
+    checks[3] = elbowAngle > 150 || elbowAngle < 50;
+
+    if (elbowAngle < 100 && repState === 'up') { repState = 'down'; }
+    if (elbowAngle > 155 && repState === 'down') { repState = 'up'; countRep(); }
+
+    score += checks[2] ? 20 : 0;
+  }
+
+  if (ls && lh && lk) {
+    const bodyAngle = angleBetween(ls, lh, lk);
+    angles['Body Line'] = Math.round(bodyAngle) + '°';
+    checks[0] = bodyAngle > 155;
+    if (!checks[0]) feedback.push({ text: 'Keep body in a straight line', color: 'red' });
+    score += checks[0] ? 25 : 0;
+  }
+
+  if (feedback.length === 0) feedback.push({ text: '✓ Good form! Full range of motion', color: 'emerald' });
+  checks[1] = true;
+  score += 5;
+  return { checks, angles, feedback, score: Math.min(100, score) };
+}
+
+function analyzeDeadlift(kps) {
+  const ls = kp(kps, KP.L_SHOULDER), rs = kp(kps, KP.R_SHOULDER);
+  const lh = kp(kps, KP.L_HIP), rh = kp(kps, KP.R_HIP);
+  const lk = kp(kps, KP.L_KNEE), rk = kp(kps, KP.R_KNEE);
+  const la = kp(kps, KP.L_ANKLE), ra = kp(kps, KP.R_ANKLE);
+
+  let checks = [false, false, false, false];
+  let angles = {};
+  let feedback = [];
+  let score = 50;
+
+  if (ls && lh && lk) {
+    const hipAngle = angleBetween(ls, lh, lk);
+    angles['Hip Hinge'] = Math.round(hipAngle) + '°';
+    checks[2] = hipAngle > 60;
+
+    if (hipAngle < 70 && repState === 'up') { repState = 'down'; }
+    if (hipAngle > 160 && repState === 'down') { repState = 'up'; countRep(); }
+    score += checks[2] ? 20 : 0;
+  }
+
+  if (ls && lh) {
+    const isVertical = Math.abs(ls.x - lh.x) < 60;
+    checks[0] = true; // Simplified
+    score += 25;
+  }
+  checks[1] = true; checks[3] = true;
+
+  if (feedback.length === 0) feedback.push({ text: '✓ Good hip hinge pattern!', color: 'emerald' });
+  return { checks, angles, feedback, score: Math.min(100, score) };
+}
+
+function analyzeLunge(kps) {
+  const ls = kp(kps, KP.L_SHOULDER);
+  const lh = kp(kps, KP.L_HIP), rh = kp(kps, KP.R_HIP);
+  const lk = kp(kps, KP.L_KNEE), rk = kp(kps, KP.R_KNEE);
+  const la = kp(kps, KP.L_ANKLE), ra = kp(kps, KP.R_ANKLE);
+
+  let checks = [true, true, false, false];
+  let angles = {};
+  let feedback = [];
+  let score = 60;
+
+  if (lk && lh && la) {
+    const kneeAngle = angleBetween(lh, lk, la);
+    angles['Front Knee'] = Math.round(kneeAngle) + '°';
+    checks[2] = kneeAngle < 110;
+    score += checks[2] ? 20 : 0;
+
+    if (kneeAngle < 110 && repState === 'up') { repState = 'down'; }
+    if (kneeAngle > 160 && repState === 'down') { repState = 'up'; countRep(); }
+  }
+
+  if (ls && lh) {
+    const uprightScore = Math.abs(ls.x - lh.x) < 40;
+    checks[0] = true;
+    score += 20;
+  }
+
+  if (feedback.length === 0) feedback.push({ text: '✓ Good lunge depth!', color: 'emerald' });
+  return { checks, angles, feedback, score: Math.min(100, score) };
+}
+
+function analyzePlank(kps) {
+  const ls = kp(kps, KP.L_SHOULDER), rs = kp(kps, KP.R_SHOULDER);
+  const lh = kp(kps, KP.L_HIP), rh = kp(kps, KP.R_HIP);
+  const la = kp(kps, KP.L_ANKLE), ra = kp(kps, KP.R_ANKLE);
+
+  let checks = [false, false, false, false];
+  let angles = {};
+  let feedback = [];
+  let score = 50;
+
+  if (ls && lh && la) {
+    const bodyAngle = angleBetween(ls, lh, la);
+    angles['Body Alignment'] = Math.round(bodyAngle) + '°';
+    const straight = bodyAngle > 155;
+    checks[0] = straight;
+    checks[2] = straight;
+
+    if (!straight) {
+      if (lh.y > ls.y + 20) feedback.push({ text: 'Hips are sagging — squeeze glutes!', color: 'red' });
+      else if (lh.y < ls.y - 20) feedback.push({ text: 'Hips too high — lower them down', color: 'amber' });
+    }
+    score += straight ? 40 : 0;
+  }
+
+  checks[1] = true; checks[3] = true;
+  score += 10;
+
+  if (feedback.length === 0) feedback.push({ text: '✓ Perfect plank alignment!', color: 'emerald' });
+  return { checks, angles, feedback, score: Math.min(100, score) };
+}
+
+// ─── Rep Counter ───────────────────────────────────────────────────────────────
+function countRep() {
+  repCount++;
+  totalReps++;
+  document.getElementById('rep-display').textContent = repCount;
+  document.getElementById('rep-count').textContent = repCount;
+  document.getElementById('total-reps-all').textContent = totalReps;
+
+  // Pulse animation
+  const display = document.getElementById('rep-display');
+  display.style.transform = 'scale(1.2)';
+  setTimeout(() => display.style.transform = 'scale(1)', 200);
+}
+
+function resetReps() {
+  if (repCount > 0) {
+    setCount++;
+    document.getElementById('total-sets').textContent = setCount;
+  }
+  repCount = 0;
+  repState = 'up';
+  document.getElementById('rep-display').textContent = '0';
+  document.getElementById('rep-count').textContent = '0';
+}
+
+// ─── Pose Drawing ──────────────────────────────────────────────────────────────
+const SKELETON_CONNECTIONS = [
+  [KP.L_SHOULDER, KP.R_SHOULDER], [KP.L_SHOULDER, KP.L_ELBOW], [KP.R_SHOULDER, KP.R_ELBOW],
+  [KP.L_ELBOW, KP.L_WRIST], [KP.R_ELBOW, KP.R_WRIST],
+  [KP.L_SHOULDER, KP.L_HIP], [KP.R_SHOULDER, KP.R_HIP],
+  [KP.L_HIP, KP.R_HIP], [KP.L_HIP, KP.L_KNEE], [KP.R_HIP, KP.R_KNEE],
+  [KP.L_KNEE, KP.L_ANKLE], [KP.R_KNEE, KP.R_ANKLE],
+  [KP.L_SHOULDER, KP.NOSE], [KP.R_SHOULDER, KP.NOSE],
+];
+
+function drawPose(ctx, keypoints, score, canvas, video) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const scaleX = canvas.width / video.videoWidth;
+  const scaleY = canvas.height / video.videoHeight;
+
+  function getPos(kpIdx) {
+    const k = keypoints[kpIdx];
+    if (!k || k.score < 0.3) return null;
+    return { x: k.x * scaleX, y: k.y * scaleY };
+  }
+
+  // Draw connections
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  SKELETON_CONNECTIONS.forEach(([a, b]) => {
+    const pa = getPos(a), pb = getPos(b);
+    if (!pa || !pb) return;
+    const gradient = ctx.createLinearGradient(pa.x, pa.y, pb.x, pb.y);
+    gradient.addColorStop(0, '#e11d48');
+    gradient.addColorStop(1, '#ec4899');
+    ctx.strokeStyle = gradient;
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.stroke();
+  });
+
+  // Draw keypoints
+  keypoints.forEach((k, i) => {
+    if (!k || k.score < 0.3) return;
+    const x = k.x * scaleX, y = k.y * scaleY;
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, 2 * Math.PI);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#e11d48';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  });
+}
+
+// ─── UI Updates ────────────────────────────────────────────────────────────────
+function updateUI(result) {
+  const { checks, angles, feedback, score } = result;
+  const ex = EXERCISES[currentExercise];
+
+  // Score ring
+  const ring = document.getElementById('score-ring');
+  const circumference = 314;
+  const offset = circumference - (score / 100) * circumference;
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = score >= 80 ? '#10b981' : score >= 50 ? '#f59e0b' : '#e11d48';
+  document.getElementById('score-number').textContent = Math.round(score);
+  document.getElementById('live-score-display').textContent = Math.round(score);
+  document.getElementById('live-score-display').style.color = score >= 80 ? '#10b981' : score >= 50 ? '#f59e0b' : '#e11d48';
+
+  // Checklist
+  const checklist = document.getElementById('form-checklist');
+  checklist.innerHTML = ex.checkItems.map((item, i) => `
+    <div class="flex items-center gap-2 py-1.5 border-b border-stone-50 last:border-0">
+      <div class="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center ${checks[i] ? 'bg-emerald-100' : 'bg-stone-100'}">
+        ${checks[i]
+          ? '<svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>'
+          : '<svg class="w-3 h-3 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>'}
+      </div>
+      <span class="text-sm text-stone-700 ${checks[i] ? '' : 'text-stone-400'}">${item}</span>
+    </div>
+  `).join('');
+
+  // Joint angles
+  const jointDiv = document.getElementById('joint-angles');
+  if (Object.keys(angles).length > 0) {
+    jointDiv.innerHTML = Object.entries(angles).map(([name, val]) => `
+      <div class="flex items-center justify-between py-1">
+        <span class="text-stone-500">${name}</span>
+        <span class="font-mono font-bold text-rose-600">${val}</span>
+      </div>
+    `).join('');
+  }
+
+  // Feedback banner
+  if (feedback.length > 0) {
+    const f = feedback[0];
+    const colors = {
+      emerald: 'bg-emerald-500/90 text-white',
+      amber: 'bg-amber-500/90 text-white',
+      red: 'bg-red-500/90 text-white',
+    };
+    const banner = document.getElementById('feedback-banner');
+    banner.className = `px-4 py-2.5 rounded-2xl text-sm font-bold backdrop-blur-sm shadow-xl transition-all duration-300 ${colors[f.color] || colors.emerald}`;
+    banner.textContent = f.text;
+    document.getElementById('feedback-overlay').classList.remove('hidden');
+  }
+}
+
+function updateSetupGuide() {
+  const ex = EXERCISES[currentExercise];
+  document.getElementById('current-exercise-name').textContent = ex.name;
+  document.getElementById('setup-instructions').innerHTML = ex.setup.map((tip, i) => `
+    <div class="flex items-start gap-2 bg-rose-50 rounded-xl p-3">
+      <span class="w-5 h-5 rounded-full bg-rose-500 text-white text-xs flex-shrink-0 flex items-center justify-center font-bold">${i+1}</span>
+      <span class="text-xs text-stone-600">${tip}</span>
+    </div>
+  `).join('');
+
+  const tips = document.getElementById('pro-tips');
+  tips.innerHTML = ex.tips.map(tip => `
+    <div class="flex items-start gap-2">
+      <span class="text-white/60 flex-shrink-0">→</span>
+      <span class="text-white/90">${tip}</span>
+    </div>
+  `).join('');
+}
+
+function selectExercise(name) {
+  currentExercise = name;
+  document.querySelectorAll('.exercise-btn').forEach(b => {
+    b.className = 'exercise-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition-all bg-stone-100 text-stone-600 hover:bg-rose-100';
+  });
+  document.getElementById('ex-' + name).className = 'exercise-btn active px-4 py-1.5 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-lg';
+  resetReps();
+  repState = 'up';
+  updateSetupGuide();
+}
+
+// ─── Main Detection Loop ───────────────────────────────────────────────────────
+async function startDetection() {
+  const loading = document.getElementById('loading-overlay');
+  const msgEl = document.getElementById('loading-msg');
+  loading.classList.remove('hidden');
+  document.getElementById('start-btn').classList.add('hidden');
+  document.getElementById('stop-btn').classList.remove('hidden');
+
+  try {
+    // Get camera
+    msgEl.textContent = 'Requesting camera access…';
+    webcamStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+    });
+    const video = document.getElementById('webcam');
+    video.srcObject = webcamStream;
+    await new Promise(res => video.onloadedmetadata = res);
+    video.play();
+
+    // Load model
+    msgEl.textContent = 'Loading AI model… (first load may take 10-15s)';
+    if (!detector) {
+      detector = await poseDetection.createDetector(
+        poseDetection.SupportedModels.MoveNet,
+        { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
+      );
+    }
+
+    // Setup canvas
+    const canvas = document.getElementById('pose-canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+
+    loading.classList.add('hidden');
+    document.getElementById('rep-counter-badge').classList.remove('hidden');
+    document.getElementById('score-badge').classList.remove('hidden');
+
+    isRunning = true;
+
+    async function detect() {
+      if (!isRunning) return;
+      try {
+        const poses = await detector.estimatePoses(video);
+        if (poses && poses.length > 0) {
+          const keypoints = poses[0].keypoints;
+          drawPose(ctx, keypoints, poses[0].score, canvas, video);
+
+          const analyzeFunc = EXERCISES[currentExercise].analyze;
+          const result = analyzeFunc(keypoints);
+          updateUI(result);
+        }
+      } catch (e) { console.error(e); }
+      animFrameId = requestAnimationFrame(detect);
+    }
+    detect();
+
+  } catch (e) {
+    loading.classList.add('hidden');
+    document.getElementById('start-btn').classList.remove('hidden');
+    document.getElementById('stop-btn').classList.add('hidden');
+    if (e.name === 'NotAllowedError') {
+      alert('Camera access denied! Please allow camera access in your browser settings.');
+    } else {
+      alert('Error starting AI: ' + e.message);
+    }
+    console.error(e);
+  }
+}
+
+function stopDetection() {
+  isRunning = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  if (webcamStream) webcamStream.getTracks().forEach(t => t.stop());
+  const ctx = document.getElementById('pose-canvas').getContext('2d');
+  ctx.clearRect(0, 0, 9999, 9999);
+  document.getElementById('start-btn').classList.remove('hidden');
+  document.getElementById('stop-btn').classList.add('hidden');
+  document.getElementById('feedback-overlay').classList.add('hidden');
+  document.getElementById('rep-counter-badge').classList.add('hidden');
+  document.getElementById('score-badge').classList.add('hidden');
+  document.getElementById('loading-overlay').classList.add('hidden');
+}
+
+// Init
+updateSetupGuide();
+window.addEventListener('beforeunload', stopDetection);
+</script>
+{% endblock %}

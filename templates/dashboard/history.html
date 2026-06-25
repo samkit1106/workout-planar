@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load workout_tags %}
+
+{% block title %}Workout History — WorkoutPro{% endblock %}
+
+{% block content %}
+<div class="flex min-h-screen bg-rose-50">
+  {% include 'partials/sidebar.html' %}
+
+  <main class="flex-1 p-6 lg:p-8 overflow-y-auto">
+
+    <!-- Header -->
+    <div class="mb-8 animate-fade-in-up">
+      <h1 class="text-3xl font-bold text-stone-900">🕐 Workout History</h1>
+      <p class="text-stone-500 mt-1">All your past sessions, scores and performance data.</p>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="flex flex-wrap gap-3 mb-6 animate-fade-in-up stagger-1">
+      {% for value, label, emoji in filter_options %}
+      <a href="?status={{ value }}"
+        class="px-4 py-2 rounded-xl font-semibold text-sm transition-all
+          {% if status_filter == value %}gradient-primary text-white shadow-lg shadow-rose-200
+          {% else %}bg-white text-stone-600 hover:bg-rose-50 hover:text-rose-600 border border-stone-100{% endif %}">
+        {{ emoji }} {{ label }}
+      </a>
+      {% endfor %}
+      <!-- Fallback static filters -->
+      {% if not filter_options %}
+      <a href="?status=all" class="px-4 py-2 rounded-xl font-semibold text-sm transition-all {% if status_filter == 'all' %}gradient-primary text-white{% else %}bg-white text-stone-600 hover:bg-rose-50 border border-stone-100{% endif %}">📋 All</a>
+      <a href="?status=completed" class="px-4 py-2 rounded-xl font-semibold text-sm transition-all {% if status_filter == 'completed' %}gradient-primary text-white{% else %}bg-white text-stone-600 hover:bg-rose-50 border border-stone-100{% endif %}">✅ Completed</a>
+      <a href="?status=partial" class="px-4 py-2 rounded-xl font-semibold text-sm transition-all {% if status_filter == 'partial' %}gradient-primary text-white{% else %}bg-white text-stone-600 hover:bg-rose-50 border border-stone-100{% endif %}">⚡ Partial</a>
+      <a href="?status=skipped" class="px-4 py-2 rounded-xl font-semibold text-sm transition-all {% if status_filter == 'skipped' %}gradient-primary text-white{% else %}bg-white text-stone-600 hover:bg-rose-50 border border-stone-100{% endif %}">❌ Skipped</a>
+      {% endif %}
+    </div>
+
+    <!-- Timeline -->
+    {% if sessions %}
+    <div class="space-y-4">
+      {% for session in sessions %}
+      <div class="timeline-item" data-animate>
+        <div class="timeline-dot
+          {% if session.status == 'completed' %}border-emerald-500 bg-emerald-50
+          {% elif session.status == 'partial' %}border-amber-400 bg-amber-50
+          {% else %}border-rose-400 bg-rose-50{% endif %}">
+        </div>
+
+        <div class="glass-card p-5 ml-2 hover:border-rose-100 transition-all">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h3 class="font-bold text-stone-900 text-base capitalize">{{ session.scheduled_workout.day_name }} — {{ session.scheduled_workout.focus }}</h3>
+                <span class="pill {{ session.status|status_pill }}">{{ session.status }}</span>
+                {% if session.scheduled_workout.focus %}
+                <span class="text-xs px-2 py-0.5 rounded-lg font-semibold {{ session.scheduled_workout.focus|focus_color }}">{{ session.scheduled_workout.focus }}</span>
+                {% endif %}
+              </div>
+              <p class="text-sm text-stone-400">{{ session.date }} · {{ session.scheduled_workout.estimated_duration_minutes|format_duration }}</p>
+            </div>
+
+            <!-- Score Badge -->
+            <div class="flex items-center gap-3">
+              {% if session.total_score is not None %}
+              <div class="w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold
+                {% if session.total_score >= 80 %}bg-emerald-100 text-emerald-700
+                {% elif session.total_score >= 50 %}bg-amber-100 text-amber-700
+                {% else %}bg-rose-100 text-rose-700{% endif %}">
+                <span class="text-xl leading-none">{{ session.total_score|floatformat:0 }}</span>
+                <span class="text-xs opacity-70">/100</span>
+              </div>
+              {% else %}
+              <div class="w-16 h-16 rounded-2xl bg-stone-100 flex items-center justify-center text-stone-400 font-bold text-sm">—</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Exercise Summary (collapsible) -->
+          {% if session.entries.all %}
+          <details class="mt-4">
+            <summary class="text-sm font-semibold text-rose-600 cursor-pointer hover:text-rose-700 select-none">
+              View {{ session.entries.count }} exercise{{ session.entries.count|pluralize }} →
+            </summary>
+            <div class="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {% for entry in session.entries.all %}
+              <div class="bg-white rounded-xl p-3 border border-rose-50 text-sm
+                {% if entry.was_skipped %}opacity-50{% endif %}">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-semibold text-stone-800 truncate">{{ entry.exercise_name }}</span>
+                  {% if entry.was_skipped %}
+                  <span class="text-xs bg-stone-100 text-stone-400 px-1.5 py-0.5 rounded">Skipped</span>
+                  {% endif %}
+                </div>
+                {% if not entry.was_skipped %}
+                <span class="text-stone-400 text-xs">
+                  {% if entry.sets_completed and entry.reps_completed %}{{ entry.sets_completed }}×{{ entry.reps_completed }}{% if entry.weight_used %} @ {{ entry.weight_used }}kg{% endif %}{% endif %}
+                  {% if entry.duration_minutes %}{{ entry.duration_minutes }}min{% endif %}
+                </span>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </details>
+          {% endif %}
+
+          <!-- Score Breakdown -->
+          {% if session.score %}
+          <div class="mt-4 grid grid-cols-4 gap-2">
+            <div class="text-center">
+              <div class="text-xs text-stone-400 mb-1">Completion</div>
+              <div class="text-sm font-bold {{ session.score.completion_score|score_color }}">{{ session.score.completion_score|floatformat:0 }}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-xs text-stone-400 mb-1">Volume</div>
+              <div class="text-sm font-bold {{ session.score.volume_score|score_color }}">{{ session.score.volume_score|floatformat:0 }}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-xs text-stone-400 mb-1">Intensity</div>
+              <div class="text-sm font-bold {{ session.score.intensity_score|score_color }}">{{ session.score.intensity_score|floatformat:0 }}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-xs text-stone-400 mb-1">Consistency</div>
+              <div class="text-sm font-bold {{ session.score.consistency_score|score_color }}">{{ session.score.consistency_score|floatformat:0 }}</div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card p-12 text-center" data-animate>
+      <div class="text-6xl mb-4">📭</div>
+      <h2 class="text-xl font-bold text-stone-900 mb-2">No sessions found</h2>
+      <p class="text-stone-500 mb-6">
+        {% if status_filter != 'all' %}No {{ status_filter }} sessions yet.
+        {% else %}You haven't logged any workouts yet.{% endif %}
+      </p>
+      <a href="{% url 'dashboard' %}" class="btn-primary inline-flex">🏋️ Go to Dashboard</a>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}
